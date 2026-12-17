@@ -857,25 +857,31 @@
       var bl = $('gs-badge-l'), br = $('gs-badge-r');
       if (bl) bl.style.opacity = '0'; if (br) br.style.opacity = '0';
       var id = card.dataset.cur; if (!id) return;
-      if (Math.abs(dy) > Math.abs(dx) || Math.abs(dy) > CFG.vertMax) {
-        // вертикальный жест — это скролл/прокрутка, не свайп и не тап: карточку возвращаем на место
-        card.style.transition = 'transform .12s ease-out';
-        card.style.transform = '';
-        pushLog('SWIPE', 'VERT игнор dy=' + dy + ' dx=' + dx);
-        return;
-      }
-      if (dx < -CFG.swipeMin) {
-        pushLog('SWIPE', '← УДАЛИТЬ card=' + id.slice(0, 12) + ' dx=' + dx);
-        fireDir(-1, false);
-      } else if (dx > CFG.swipeMin) {
-        pushLog('SWIPE', '→ ОСТАВИТЬ card=' + id.slice(0, 12) + ' dx=' + dx);
-        fireDir(1, false);
-      } else if (Math.abs(dx) <= CFG.tapMax) {
-        pushLog('SWIPE', 'TAP → оригинал card=' + id.slice(0, 12) + ' dx=' + dx);
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      // доминанта решает: у человека большой свайп всегда сопровождается дрейфом пальца по вертикали —
+      // старый порог |dy|>60 съедал горизонтальные свайпы с дрейфом 100+px (живой тест 17.12)
+      if (adx <= CFG.tapMax && ady <= CFG.vertMax) {
+        pushLog('SWIPE', 'TAP → оригинал card=' + id.slice(0, 12) + ' dx=' + dx + ' dy=' + dy);
         card.style.transform = '';
         var uPart = (location.href.match(/\/u\/\d+/) || ['/u/2'])[0];
         var base = location.href.split('/u/')[0];
         location.href = base + uPart + '/photo/' + id;
+      } else if (ady > adx) {
+        // вертикаль доминирует — это скролл/прокрутка, не свайп
+        card.style.transition = 'transform .12s ease-out';
+        card.style.transform = '';
+        pushLog('SWIPE', 'VERT игнор dy=' + Math.round(dy) + ' dx=' + Math.round(dx));
+      } else if (dx < -CFG.swipeMin) {
+        pushLog('SWIPE', '← УДАЛИТЬ card=' + id.slice(0, 12) + ' dx=' + Math.round(dx));
+        fireDir(-1, false);
+      } else if (dx > CFG.swipeMin) {
+        pushLog('SWIPE', '→ ОСТАВИТЬ card=' + id.slice(0, 12) + ' dx=' + Math.round(dx));
+        fireDir(1, false);
+      } else {
+        // слабый горизонтальный жест ниже порога — карточка возвращается на место
+        card.style.transition = 'transform .12s ease-out';
+        card.style.transform = '';
+        pushLog('SWIPE', 'слабый горизонт dx=' + Math.round(dx) + ' → возврат');
       }
     };
 
