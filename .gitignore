@@ -1,0 +1,9 @@
+classes/
+dex/
+gen/
+compiled.zip
+out/base.apk
+out/aligned.apk
+out/*.idsig
+.DS_Store
+ks.jks
