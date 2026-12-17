@@ -12210,3 +12210,4 @@ TEST-ROOT-DOC
 20:11:33.188 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
 20:11:33.334 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
 20:11:44.214 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:12:09.546 [NET] xhr POST /u/0/_/PhotosUi/idv/
