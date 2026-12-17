@@ -21,7 +21,7 @@
     swipeMin: 150,    // порог свайпа-действия (px)
     tapMax: 30,       // тап = открытие оригинала при |dx| <=
     vertMax: 60,      // |dy| > этого = прокрутка, не свайп
-    chainDelay: 6000, // старт цепочки корзины после BOOT (проверено: при 0.8с диалог не появлялся)
+    chainDelay: 6000, useDirectRpc: false, // старт цепочки корзины после BOOT (проверено: при 0.8с диалог не появлялся)
     bootVerify: 8000, // BOOT-верификация бейджа «30 дней»
     navPoll: 700,     // поллинг смены location.href
     thumbPoll: 500, thumbTries: 20, thumbConcurrency: 6, thumbRetries: 3,
@@ -123,7 +123,7 @@
     }
     return p.then(function (r) {
       if (!selfUrl) pushLog('NET', '→ ' + r.status + ' ' + url.slice(0, 100));
-      if (r.status === 200 && /rpcids=zy0IHe/.test(url)) pushLog('TRASH', 'RPC zy0IHe 200 → фото в корзине');
+      if (r.status === 200 && /rpcids=zy0IHe/.test(url)) { window.__gsZyTs = Date.now(); pushLog('TRASH', 'RPC zy0IHe 200 → фото в корзине'); }
       if (r.status === 200 && /rpcids=XwAOJf/.test(url)) {
         window.__gsTrashRpcTs = Date.now();
         // точный id фото, которое Google реально переместил — из source-path запроса
@@ -183,6 +183,22 @@
   } catch (e) {}
   try { window.__gsMediaMap = JSON.parse(localStorage.getItem('gs_media_map') || '{}') || {}; } catch (e) {}
   function saveQ() { try { localStorage.setItem('gphoto_q_v1', JSON.stringify(queue)); } catch (e) {} }
+  // зачистка фейковых «done» (RPC 200 без реального перемещения): обнуляем и перепроверяем через бейджи корзины
+  try {
+    if (localStorage.getItem('gs_purge_fake') === '1') {
+      store.done = {}; save();
+      queue = []; saveQ();
+      localStorage.removeItem('gs_purge_fake');
+      pushLog('BOOT', 'purge: done обнулён, очередь пересобирается сканом сетки, верификация через бейдж корзины');
+    }
+  } catch (e) {}
+  // пустая очередь на сетке → автоскан без клика «Собрать»
+  try {
+    if (!queue.length && !/\/photo\//.test(location.pathname) && !/\/trash/.test(location.pathname)) {
+      pushLog('BOOT', 'очередь пуста на сетке → автоскан через 1.5с');
+      setTimeout(function () { try { collect(); autoScroll(); } catch (e) {} }, 1500);
+    }
+  } catch (e) {}
   // префетч превью первых 24 карточек очереди при старте документа — когда render их выберет, картинка уже в кэше
   try {
     for (var pf0 = 0; pf0 < queue.length && pf0 < 24; pf0++) {
@@ -576,7 +592,7 @@
               var lastD2 = capD2[capD2.length - 1];
               if (lastD2) { urlD2 = lastD2.url || ''; var amD2 = (lastD2.body || '').match(/at=([^&]+)/); if (amD2) atD2 = decodeURIComponent(amD2[1]); }
             } catch (e) {}
-            if (mkD2 && atD2 && urlD2) {
+            if (CFG.useDirectRpc && mkD2 && atD2 && urlD2) {
               var uD2 = urlD2.replace(/rpcids=[^&]+/, 'rpcids=XwAOJf');
               var bodyD2 = 'f.req=' + encodeURIComponent('[[["XwAOJf","[null,1,[\\"' + mkD2 + '\\",3,null,null,null,null,null,2]",null,"generic"]]]') + '&at=' + encodeURIComponent(atD2);
               pushLog('TRASH', 'photo-direct: XwAOJf key=' + mkD2.slice(0, 10) + ' id=' + pid.slice(0, 12) + ' url=' + uD2.slice(0, 260));
@@ -626,7 +642,7 @@
           var ge = gh[gi];
           if (ge.closest('#gs-top') || ge.closest('#gs-bar2')) continue;
           var gr = ge.getBoundingClientRect();
-          if (gr.y < 90 && gr.height > 0 && gr.width > 0) ge.style.display = 'none';
+          if (gr.y < 90 && gr.height > 0 && gr.width > 0) { ge.style.opacity = '0'; ge.style.pointerEvents = 'none'; }
         }
         pushLog('RENDER', 'просмотр оригинала: карточка+фон+панель скрыты, фото/видео целиком');
         return;
@@ -763,6 +779,8 @@
     }
     function freshSignal() {
       var bt = document.body.innerText || '';
+      // главный сигнал — бейдж корзины на фото-странице самого фото (единственный надёжный признак реального перемещения)
+      if (badgePresent() && /\/photo\//.test(location.pathname)) return 'бейдж корзины на фото-странице';
       if (/\/trash/.test(location.pathname)) return 'NAV на /trash';
       if (window.__gsTrashRpcTs && window.__gsTrashRpcTs > tTs) return 'RPC корзины XwAOJf 200';
       var m = bt.match(/(\d+)\ фото перемещено в корзину/);
@@ -864,7 +882,7 @@
       var lastD = capD[capD.length - 1];
       if (lastD) { urlD = lastD.url || ''; var amD = (lastD.body || '').match(/at=([^&]+)/); if (amD) atD = decodeURIComponent(amD[1]); }
     } catch (e) {}
-    if (mkD && atD && urlD) {
+    if (CFG.useDirectRpc && mkD && atD && urlD) {
       var uD = urlD.replace(/rpcids=[^&]+/, 'rpcids=XwAOJf');
       var bodyD = 'f.req=' + encodeURIComponent('[[["XwAOJf","[null,1,[\\"' + mkD + '\\",3,null,null,null,null,null,2]",null,"generic"]]]') + '&at=' + encodeURIComponent(atD);
       pushLog('TRASH', 'grid-direct: XwAOJf mediaKey=' + mkD.slice(0, 10) + ' id=' + id.slice(0, 12) + ' url=' + uD.slice(0, 260));
@@ -1104,7 +1122,8 @@
           var ge2 = gh2[g2];
           if (ge2.closest('#gs-top') || ge2.closest('#gs-bar2') || ge2.closest('#gs-swipe') || ge2.closest('#gs-logov')) continue;
           var gr2 = ge2.getBoundingClientRect();
-          if (gr2.y >= 0 && gr2.y < 200 && gr2.height > 0 && gr2.width > 0) ge2.style.display = 'none';
+          // opacity:0 вместо display:none — кнопка невидима для пользователя, но JS-цепочка её кликает
+          if (gr2.y >= 0 && gr2.y < 200 && gr2.height > 0 && gr2.width > 0) { ge2.style.opacity = '0'; ge2.style.pointerEvents = 'none'; }
         }
         // диалог Google «Удалить» — нулевая прозрачность: цепочка кликает его JS-кнопки, визуально его нет
         var dlg2 = document.querySelectorAll('[role="dialog"],[role="alertdialog"]');
