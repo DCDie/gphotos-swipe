@@ -113,6 +113,7 @@
       if (!pv) return;
       if (window.__gsChainRunning) return; // цепочка ещё работает — верификация после её завершения (на следующем BOOT)
       var bt = document.body.innerText || '';
+      if (bt.length < 200) { setTimeout(arguments.callee, 2500); return; } // DOM ещё не отрисован (ранняя инъекция) — подождём
       var toastMatch = bt.match(/(\d+)\ фото перемещено в корзину/);
       var onPhoto = /\/photo\//.test(location.pathname);
       if (toastMatch || /осталось 30 дней|восстановить/i.test(bt)) {
@@ -416,7 +417,10 @@
     var doneN = Object.keys(store.done).length;
     var keptN = Object.keys(store.kept).length;
     var tc = $('gs-topcnt');
-    if (tc) tc.textContent = queue.length + ' фото · ' + doneN + ' в корзине';
+    if (tc) {
+      if (!/\/photo\//.test(location.pathname)) tc.style.display = ''; // на фото-странице пилюля прячется — на сетке восстанавливаем
+      tc.textContent = queue.length + ' фото · ' + doneN + ' в корзине';
+    }
     var card = $('gs-swipe');
     if (!card) return;
     var onPhoto = /\/photo\//.test(location.pathname);
@@ -728,7 +732,9 @@
   }
 
   function build() {
-    if ($('gs-bg')) return;
+    if ($('gs-swipe')) return; // onPageStarted мог уже повесить #gs-bg — переиспользуем, не дублируем
+    var host = document.body || document.documentElement;
+    if (!host) return;
     // единый style-блок: press-состояния, focus-кольца, tabular-nums для счётчика, tap-highlight
     var styleEl = document.createElement('style');
     styleEl.textContent =
@@ -737,16 +743,19 @@
       '#gs-swipe button:active{transform:scale(.96);-webkit-tap-highlight-color:transparent}' +
       '#gs-back:focus-visible,#gs-collect:focus-visible,#gs-next:focus-visible,#gs-out:focus-visible,#gs-ok:focus-visible,#gs-logov button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}' +
       '#gs-topcnt{font-variant-numeric:tabular-nums}';
-    document.head.appendChild(styleEl);
-    var bg = document.createElement('div'); bg.id = 'gs-bg';
-    bg.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#0d0f12;';
-    document.body.appendChild(bg);
+    (document.head || host).appendChild(styleEl);
+    var bg = $('gs-bg');
+    if (!bg) {
+      bg = document.createElement('div'); bg.id = 'gs-bg';
+      bg.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#0d0f12;';
+      host.appendChild(bg);
+    }
 
     var top = document.createElement('div'); top.id = 'gs-top';
     top.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99995;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:rgba(13,15,18,.97);';
     ins(top, '<button id="gs-back" aria-label="Назад" style="pointer-events:auto;width:40px;height:40px;border:none;border-radius:999px;background:#16181c;border:1px solid #22262c;color:#aab2bd;font-size:18px;font-weight:800;margin-right:10px;display:flex;align-items:center;justify-content:center;line-height:1;padding-bottom:2px">←</button>' +
       '<div id="gs-topcnt" role="status" aria-live="polite" style="font-size:12px;color:#9aa3af;background:#16181c;border:1px solid #22262c;border-radius:999px;padding:6px 12px;pointer-events:none">—</div>');
-    document.body.appendChild(top);
+    host.appendChild(top);
     var gb = $('gs-back');
     if (gb) gb.onclick = function () { if (window.history.length > 1) history.back(); else location.href = 'https://photos.google.com/u/0/'; };
 
@@ -771,7 +780,7 @@
       pre.style.cssText = 'flex:1;overflow:auto;overscroll-behavior:contain;background:#16181c;border:1px solid #22262c;border-radius:14px;padding:12px;font-size:11px;line-height:1.5;color:#aab2bd;white-space:pre-wrap;word-break:break-all;margin:0;';
       pre.textContent = dumpLogs();
       ov.appendChild(hd); ov.appendChild(pre);
-      document.body.appendChild(ov);
+      host.appendChild(ov);
       bClose.onclick = function () { ov.remove(); };
       bCopy.onclick = function () {
         try { navigator.clipboard.writeText(dumpLogs()); bCopy.textContent = 'Скопировано ✓'; setTimeout(function () { bCopy.textContent = 'Скопировать'; }, 1500); }
@@ -798,7 +807,7 @@
       '<div id="gs-badge-r" style="position:absolute;top:24px;right:20px;transform:rotate(12deg);border:2px solid #34d399;color:#34d399;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.05em;opacity:0;background:rgba(10,12,14,.5)">ОСТАВИТЬ</div>' +
       '<div style="background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(8,10,12,.82) 100%);padding:26px 16px 14px;text-align:center">' +
       '<div id="gs-hint" style="display:inline-block;font-size:12px;color:#aab2bd;background:rgba(16,18,22,.72);border:1px solid #23272e;border-radius:999px;padding:7px 14px">← удалить · → оставить</div></div>');
-    document.body.appendChild(card);
+    host.appendChild(card);
     var onPhoto = /\/photo\//.test(location.pathname);
     var onTrash = /\/trash/.test(location.pathname);
     if (onPhoto || onTrash) card.style.display = 'none';
@@ -875,7 +884,7 @@
     ins(bar, '<button id="gs-collect" style="padding:14px 26px;border:none;border-radius:999px;background:linear-gradient(135deg,#2f6feb,#2456c4);color:#fff;font-size:14px;font-weight:700">Собрать</button>' +
       '<button id="gs-next" aria-label="Обновить очередь" style="width:64px;height:64px;border:none;border-radius:999px;background:#22252b;color:#34d399;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1">⟳</button>' +
       '<button id="gs-out" style="font-size:13px;color:#8b93a1;background:none;border:none;padding:12px 10px">Выйти</button>');
-    document.body.appendChild(bar);
+    host.appendChild(bar);
     $('gs-collect').onclick = function () { if (onPhoto || onTrash) location.href = 'https://photos.google.com/'; else autoScroll(); };
     $('gs-next').onclick = function () { if (onPhoto || onTrash) location.href = 'https://photos.google.com/'; else autoScroll(); };
     $('gs-out').onclick = function () {
@@ -891,15 +900,25 @@
         '<div style="font-size:20px;font-weight:700;color:#e6e8eb;margin-bottom:14px">Photos Swipe</div>' +
         '<div style="font-size:13px;color:#9aa3af;line-height:1.7;margin-bottom:20px">1. «Выйти» — войти в свой Google-аккаунт.<br>2. «Собрать» — собрать очередь.<br>3. Свайп: влево = корзина (30 дней откат), вправо = оставить.</div>' +
         '<button id="gs-ok" style="padding:12px 28px;border:none;border-radius:999px;background:#2f6feb;color:#fff;font-size:14px;font-weight:600">Начать</button></div>');
-      document.body.appendChild(ov);
+      host.appendChild(ov);
       var okBtn = $('gs-ok');
       if (okBtn) okBtn.focus();
       $('gs-ok').onclick = function () { localStorage.setItem('gs_first21', '1'); ov.style.display = 'none'; collect(); render(); autoScroll(); };
     }
     try { render(); } catch (e) { var hh = $('gs-hint'); if (hh) hh.textContent = 'RENDER ERR: ' + (e && e.message ? e.message : String(e)); }
-    // страховка: подсказка скрыта после первого действия на любой странице/рендере
+    // страховка: подсказка скрыта после первого действия; на фото-странице каждые 1.2с прячем хром Google,
+    // который успевает отрендериться после нашего редиректа и мелькает до первого render()
     setInterval(function () {
       try {
+        if (/\/photo\//.test(location.pathname)) {
+          var gh2 = document.querySelectorAll('button,[role="button"]');
+          for (var g2 = 0; g2 < gh2.length; g2++) {
+            var ge2 = gh2[g2];
+            if (ge2.closest('#gs-top') || ge2.closest('#gs-bar2') || ge2.closest('#gs-swipe') || ge2.closest('#gs-logov')) continue;
+            var gr2 = ge2.getBoundingClientRect();
+            if (gr2.y >= 0 && gr2.y < 200 && gr2.height > 0 && gr2.width > 0) ge2.style.display = 'none';
+          }
+        }
         if (localStorage.getItem('gs_hint_done') === '1') {
           var h = $('gs-hint');
           if (h && getComputedStyle(h).display !== 'none') { h.style.transition = 'none'; h.style.opacity = '0'; h.style.display = 'none'; }

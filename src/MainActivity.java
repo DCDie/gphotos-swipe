@@ -89,8 +89,21 @@ public class MainActivity extends Activity {
         final MainActivity act;
         GsClient(MainActivity a) { act = a; }
 
+        // мгновенный тёмный фон на onPageStarted — до отрисовки Google; убирает вспышку их тулбара при переходах
+        static final String DARK_BG = "(function(){try{if(!document.getElementById('gs-bg')){var d=document.createElement('div');d.id='gs-bg';d.style.cssText='position:fixed;inset:0;z-index:99990;background:#0d0f12;';var host=document.body||document.documentElement;if(host)host.appendChild(d);}}catch(e){}})();";
+
+        @Override
+        public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            try { view.evaluateJavascript(DARK_BG, null); } catch (Throwable t) {}
+            injectFull(view); // ранняя инъекция: карточка с превью из localStorage показывается сразу, без ожидания finish
+        }
+
         @Override
         public void onPageFinished(WebView view, String url) {
+            injectFull(view); // идемпотентна: JS-страховка __gsLoaded блокирует повтор в том же документе
+        }
+
+        void injectFull(WebView view) {
             // BUGFIX: in.available() не гарантирует весь размер потока — читаем циклом
             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
             try (java.io.InputStream in = act.getResources().openRawResource(R.raw.swipe)) {
