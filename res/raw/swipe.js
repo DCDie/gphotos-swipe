@@ -1,6 +1,9 @@
-// Photos Swipe v21 — минималистичный UI в духе Linear/Notion: чистый тёмный фон, одна карточка, pill-бар
+// Photos Swipe v22 — минималистичный UI в духе Linear/Notion: чистый тёмный фон, одна карточка, pill-бар
 (function () {
   if (window.__gsLoaded) return; window.__gsLoaded = true;
+  // prefers-reduced-motion: все повороты/счётчики свайпа гасятся, остаётся только кросс-фейд (WCAG 2.3.3)
+  var REDUCE = false;
+  try { REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   // подсказка появляется при каждом РЕАЛЬНОМ входе в приложение (новый процесс WebView), до первого свайпа.
   // sessionStorage живёт до закрытия приложения → при SPA-навигациях Google флаг не сбрасываем.
   try {
@@ -508,6 +511,8 @@
     try { localStorage.setItem('gs_cur', item.id); } catch (e) {}
     shownHist.push(item.id); if (shownHist.length > 4) shownHist.shift();
     lastShown = item.id;
+    var prevCur = card.dataset.cur || '';
+    var wasFlex = card.style.display === 'flex';
     card.dataset.cur = item.id;
     pushLog('RENDER', 'карточка ' + item.id.slice(0, 16) + ' thumb=' + (item.thumb ? 'есть' : 'НЕТ') + ' queue=' + queue.length + ' counter=' + queue.length + '/' + doneN);
     if (!item.thumb || badThumb(item.thumb)) {
@@ -519,11 +524,19 @@
     card.style.display = 'flex';
     card.style.transform = '';
     card.style.opacity = '1';
+    // мягкий вход новой карточки: scale .98→1 + кросс-фейд 300мс ease-out (под редьюс-моушеном — просто мгновенно)
+    if (!REDUCE && prevCur !== item.id && wasFlex) {
+      card.style.transition = 'none';
+      card.style.transform = 'scale(.98)'; card.style.opacity = '.72';
+      void card.offsetWidth;
+      card.style.transition = 'transform .3s cubic-bezier(.22,.9,.32,1), opacity .3s ease-out';
+      card.style.transform = ''; card.style.opacity = '1';
+    }
     var vb = document.getElementById('gs-vbadge');
     if (!vb) {
       var d = document.createElement('div');
       d.id = 'gs-vbadge';
-      d.style.cssText = 'position:absolute;top:14px;left:14px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;letter-spacing:2px;padding:5px 12px;border-radius:12px;z-index:5;display:none';
+      d.style.cssText = 'position:absolute;top:14px;left:14px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;letter-spacing:.05em;padding:5px 12px;border-radius:12px;z-index:5;display:none';
       card.appendChild(d);
       vb = d;
     }
@@ -716,14 +729,23 @@
 
   function build() {
     if ($('gs-bg')) return;
+    // единый style-блок: press-состояния, focus-кольца, tabular-nums для счётчика, tap-highlight
+    var styleEl = document.createElement('style');
+    styleEl.textContent =
+      '#gs-bar2 button,#gs-top button,#gs-logov button{transition:transform .15s ease-out;-webkit-tap-highlight-color:transparent}' +
+      '#gs-bar2 button:active,#gs-top button:active,#gs-logov button:active{transform:scale(.96)}' +
+      '#gs-swipe button:active{transform:scale(.96);-webkit-tap-highlight-color:transparent}' +
+      '#gs-back:focus-visible,#gs-collect:focus-visible,#gs-next:focus-visible,#gs-out:focus-visible,#gs-ok:focus-visible,#gs-logov button:focus-visible,#gs-act-l:focus-visible,#gs-act-r:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}' +
+      '#gs-topcnt{font-variant-numeric:tabular-nums}';
+    document.head.appendChild(styleEl);
     var bg = document.createElement('div'); bg.id = 'gs-bg';
     bg.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#0d0f12;';
     document.body.appendChild(bg);
 
     var top = document.createElement('div'); top.id = 'gs-top';
     top.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99995;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:rgba(13,15,18,.97);';
-    ins(top, '<button id="gs-back" style="pointer-events:auto;width:40px;height:40px;border:none;border-radius:999px;background:#16181c;border:1px solid #22262c;color:#aab2bd;font-size:18px;font-weight:800;margin-right:10px">←</button>' +
-      '<div id="gs-topcnt" style="font-size:12px;color:#9aa3af;background:#16181c;border:1px solid #22262c;border-radius:999px;padding:6px 12px;pointer-events:none">—</div>');
+    ins(top, '<button id="gs-back" aria-label="Назад" style="pointer-events:auto;width:40px;height:40px;border:none;border-radius:999px;background:#16181c;border:1px solid #22262c;color:#aab2bd;font-size:18px;font-weight:800;margin-right:10px">←</button>' +
+      '<div id="gs-topcnt" role="status" aria-live="polite" style="font-size:12px;color:#9aa3af;background:#16181c;border:1px solid #22262c;border-radius:999px;padding:6px 12px;pointer-events:none">—</div>');
     document.body.appendChild(top);
     var gb = $('gs-back');
     if (gb) gb.onclick = function () { if (window.history.length > 1) history.back(); else location.href = 'https://photos.google.com/u/0/'; };
@@ -736,6 +758,7 @@
     function showLogs() {
       var old = $('gs-logov'); if (old) old.remove();
       var ov = document.createElement('div'); ov.id = 'gs-logov';
+      ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Логи приложения');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0d0f12;display:flex;flex-direction:column;padding:14px;';
       var hd = document.createElement('div');
       hd.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:10px;flex:none;';
@@ -745,7 +768,7 @@
       var bClose = document.createElement('button'); bClose.textContent = '✕'; bClose.style.cssText = 'width:38px;height:38px;border:none;border-radius:999px;background:#22252b;color:#ff5c5c;font-size:16px;font-weight:800;';
       hd.appendChild(ttl); hd.appendChild(bCopy); hd.appendChild(bDl); hd.appendChild(bClose);
       var pre = document.createElement('pre');
-      pre.style.cssText = 'flex:1;overflow:auto;background:#16181c;border:1px solid #22262c;border-radius:14px;padding:12px;font-size:11px;line-height:1.5;color:#aab2bd;white-space:pre-wrap;word-break:break-all;margin:0;';
+      pre.style.cssText = 'flex:1;overflow:auto;overscroll-behavior:contain;background:#16181c;border:1px solid #22262c;border-radius:14px;padding:12px;font-size:11px;line-height:1.5;color:#aab2bd;white-space:pre-wrap;word-break:break-all;margin:0;';
       pre.textContent = dumpLogs();
       ov.appendChild(hd); ov.appendChild(pre);
       document.body.appendChild(ov);
@@ -762,13 +785,19 @@
         } catch (e) { pushLog('LOGERR', 'скачивание: ' + e.message); }
       };
       pushLog('LOGS', 'оверлей открыт, записей=' + LOGS.length);
+      bClose.focus();
     }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { var o = $('gs-logov'); if (o) o.remove(); }
+    });
 
     var card = document.createElement('div'); card.id = 'gs-swipe';
     card.style.cssText = 'position:fixed;left:18px;right:18px;top:64px;bottom:118px;z-index:99991;border-radius:28px;background:#14161a center/cover no-repeat;display:none;flex-direction:column;justify-content:flex-end;touch-action:pan-y;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.55);transition:transform .12s ease-out;';
     ins(card, '<div id="gs-overlay" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:rgba(255,77,79,.0);transition:opacity .45s ease-out, background .3s ease"></div>' +
-      '<div id="gs-badge-l" style="position:absolute;top:24px;left:20px;transform:rotate(-12deg);border:2px solid #ff5c5c;color:#ff5c5c;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:2px;opacity:0;background:rgba(10,12,14,.5)">УДАЛИТЬ</div>' +
-      '<div id="gs-badge-r" style="position:absolute;top:24px;right:20px;transform:rotate(12deg);border:2px solid #34d399;color:#34d399;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:2px;opacity:0;background:rgba(10,12,14,.5)">ОСТАВИТЬ</div>' +
+      '<div id="gs-badge-l" style="position:absolute;top:24px;left:20px;transform:rotate(-12deg);border:2px solid #ff5c5c;color:#ff5c5c;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.05em;opacity:0;background:rgba(10,12,14,.5)">УДАЛИТЬ</div>' +
+      '<div id="gs-badge-r" style="position:absolute;top:24px;right:20px;transform:rotate(12deg);border:2px solid #34d399;color:#34d399;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.05em;opacity:0;background:rgba(10,12,14,.5)">ОСТАВИТЬ</div>' +
+      '<button id="gs-act-l" aria-label="Удалить фото (в корзину)" style="position:absolute;bottom:16px;left:16px;z-index:6;width:52px;height:52px;border:none;border-radius:999px;background:rgba(13,15,18,.82);border:1px solid rgba(255,92,92,.55);color:#ff5c5c;font-size:20px;font-weight:800;pointer-events:auto;backdrop-filter:blur(8px)">←</button>' +
+      '<button id="gs-act-r" aria-label="Оставить фото" style="position:absolute;bottom:16px;right:16px;z-index:6;width:52px;height:52px;border:none;border-radius:999px;background:rgba(13,15,18,.82);border:1px solid rgba(52,211,153,.55);color:#34d399;font-size:20px;font-weight:800;pointer-events:auto;backdrop-filter:blur(8px)">→</button>' +
       '<div style="background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(8,10,12,.82) 100%);padding:26px 16px 14px;text-align:center">' +
       '<div id="gs-hint" style="display:inline-block;font-size:12px;color:#aab2bd;background:rgba(16,18,22,.72);border:1px solid #23272e;border-radius:999px;padding:7px 14px">← удалить · → оставить</div></div>');
     document.body.appendChild(card);
@@ -776,11 +805,31 @@
     var onTrash = /\/trash/.test(location.pathname);
     if (onPhoto || onTrash) card.style.display = 'none';
     var x0 = null, y0 = null;
+    // единый путь действия: свайп и кнопки делают одно и то же (альтернатива жесту одним тапом, WCAG 2.5.7)
+    function fireDir(dir, viaBtn) {
+      var id = card.dataset.cur; if (!id) return;
+      pushLog('SWIPE', (dir < 0 ? '← УДАЛИТЬ' : '→ ОСТАВИТЬ') + (viaBtn ? ' (кнопка)' : '') + ' card=' + id.slice(0, 12));
+      if (REDUCE) {
+        card.style.transition = 'opacity .2s ease-out';
+        card.style.transform = 'scale(.98)';
+        card.style.opacity = '0';
+      } else {
+        card.style.transition = 'transform .35s cubic-bezier(.22,.9,.32,1)';
+        card.style.transform = 'translateX(' + (dir * 150) + '%) rotate(' + (dir * 14) + 'deg) scale(.92)';
+      }
+      setTimeout(function () {
+        card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '1';
+        if (dir < 0) doTrash(id); else { store.kept[id] = 1; save(); hideHint(); nextItem(id); }
+      }, 220);
+    }
+    var al = $('gs-act-l'), ar = $('gs-act-r');
+    if (al) { al.ontouchend = function (e) { e.stopPropagation(); }; al.onclick = function (e) { e.stopPropagation(); fireDir(-1, true); }; }
+    if (ar) { ar.ontouchend = function (e) { e.stopPropagation(); }; ar.onclick = function (e) { e.stopPropagation(); fireDir(1, true); }; }
     card.ontouchstart = function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; card.style.transition = 'none'; pushLog('TOUCH', 'start x=' + x0 + ' y=' + y0 + ' card=' + (card.dataset.cur || '?').slice(0, 12)); };
     card.ontouchmove = function (e) {
       if (x0 == null) return;
       var dx = e.touches[0].clientX - x0;
-      card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 22) + 'deg)';
+      card.style.transform = 'translateX(' + dx + 'px)' + (REDUCE ? '' : ' rotate(' + (dx / 22) + 'deg)');
       var ov = $('gs-overlay');
       if (ov) {
         var level = Math.min(0.85, Math.abs(dx) / 220);
@@ -788,8 +837,8 @@
         ov.style.background = dx < 0 ? 'rgba(255,77,79,' + level + ')' : 'rgba(46,204,113,' + level + ')';
       }
       var bl = $('gs-badge-l'), br = $('gs-badge-r');
-      if (bl) { bl.style.opacity = dx < -50 ? '1' : '0'; bl.style.transition = 'opacity .15s ease, transform .18s cubic-bezier(.34,1.56,.64,1)'; bl.style.transform = dx < -50 ? 'rotate(-12deg) scale(1.12)' : 'rotate(-12deg) scale(1)'; }
-      if (br) { br.style.opacity = dx > 50 ? '1' : '0'; br.style.transition = 'opacity .15s ease, transform .18s cubic-bezier(.34,1.56,.64,1)'; br.style.transform = dx > 50 ? 'rotate(12deg) scale(1.12)' : 'rotate(12deg) scale(1)'; }
+      if (bl) { bl.style.opacity = dx < -50 ? '1' : '0'; bl.style.transition = REDUCE ? 'opacity .15s ease' : 'opacity .15s ease, transform .18s cubic-bezier(.34,1.56,.64,1)'; bl.style.transform = (dx < -50 && !REDUCE) ? 'rotate(-12deg) scale(1.12)' : (REDUCE ? 'rotate(-12deg)' : 'rotate(-12deg) scale(1)'); }
+      if (br) { br.style.opacity = dx > 50 ? '1' : '0'; br.style.transition = REDUCE ? 'opacity .15s ease' : 'opacity .15s ease, transform .18s cubic-bezier(.34,1.56,.64,1)'; br.style.transform = (dx > 50 && !REDUCE) ? 'rotate(12deg) scale(1.12)' : (REDUCE ? 'rotate(12deg)' : 'rotate(12deg) scale(1)'); }
     };
     card.ontouchend = function (e) {
       if (x0 == null) return;
@@ -801,24 +850,19 @@
       var bl = $('gs-badge-l'), br = $('gs-badge-r');
       if (bl) bl.style.opacity = '0'; if (br) br.style.opacity = '0';
       var id = card.dataset.cur; if (!id) return;
-      card.style.transition = 'transform .12s ease-out';
       if (Math.abs(dy) > Math.abs(dx) || Math.abs(dy) > CFG.vertMax) {
         // вертикальный жест — это скролл/прокрутка, не свайп и не тап: карточку возвращаем на место
+        card.style.transition = 'transform .12s ease-out';
         card.style.transform = '';
         pushLog('SWIPE', 'VERT игнор dy=' + dy + ' dx=' + dx);
         return;
       }
       if (dx < -CFG.swipeMin) {
         pushLog('SWIPE', '← УДАЛИТЬ card=' + id.slice(0, 12) + ' dx=' + dx);
-        card.style.transition = 'transform .35s cubic-bezier(.22,.9,.32,1)';
-        card.style.transform = 'translateX(-150%) rotate(-14deg) scale(.92)';
-        // НЕ делаем opacity=0 — карточка остаётся видимой пока улетает, меньше моргания
-        setTimeout(function () { card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '1'; doTrash(id); }, 200);
+        fireDir(-1, false);
       } else if (dx > CFG.swipeMin) {
         pushLog('SWIPE', '→ ОСТАВИТЬ card=' + id.slice(0, 12) + ' dx=' + dx);
-        card.style.transition = 'transform .35s cubic-bezier(.22,.9,.32,1)';
-        card.style.transform = 'translateX(150%) rotate(14deg) scale(.92)';
-        setTimeout(function () { card.style.transition = 'none'; card.style.transform = ''; card.style.opacity = '1'; store.kept[id] = 1; save(); hideHint(); nextItem(id); }, 200);
+        fireDir(1, false);
       } else if (Math.abs(dx) <= CFG.tapMax) {
         pushLog('SWIPE', 'TAP → оригинал card=' + id.slice(0, 12) + ' dx=' + dx);
         card.style.transform = '';
@@ -831,8 +875,8 @@
     var bar = document.createElement('div'); bar.id = 'gs-bar2';
     bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99992;display:flex;align-items:center;gap:10px;background:rgba(13,15,18,.92);border:1px solid #1c2026;border-radius:999px;padding:10px 14px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);';
     ins(bar, '<button id="gs-collect" style="padding:14px 26px;border:none;border-radius:999px;background:linear-gradient(135deg,#2f6feb,#2456c4);color:#fff;font-size:14px;font-weight:700">Собрать</button>' +
-      '<button id="gs-next" style="width:52px;height:52px;border:none;border-radius:999px;background:#22252b;color:#8b93a1;font-size:16px">⟳</button>' +
-      '<button id="gs-out" style="font-size:12px;color:#6b7280;background:none;border:none;padding:6px 8px">Выйти</button>');
+      '<button id="gs-next" aria-label="Обновить очередь" style="width:52px;height:52px;border:none;border-radius:999px;background:#22252b;color:#8b93a1;font-size:16px">⟳</button>' +
+      '<button id="gs-out" style="font-size:13px;color:#8b93a1;background:none;border:none;padding:12px 10px">Выйти</button>');
     document.body.appendChild(bar);
     $('gs-collect').onclick = function () { if (onPhoto || onTrash) location.href = 'https://photos.google.com/'; else autoScroll(); };
     $('gs-next').onclick = function () { if (onPhoto || onTrash) location.href = 'https://photos.google.com/'; else autoScroll(); };
@@ -843,12 +887,15 @@
 
     if (!localStorage.getItem('gs_first21')) {
       var ov = document.createElement('div'); ov.id = 'gs-ov';
+      ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Как пользоваться приложением');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99993;background:#0d0f12;display:flex;align-items:center;justify-content:center;padding:24px;';
       ins(ov, '<div style="max-width:320px;background:#16181c;border-radius:18px;padding:26px 24px;text-align:center">' +
         '<div style="font-size:20px;font-weight:700;color:#e6e8eb;margin-bottom:14px">Photos Swipe</div>' +
         '<div style="font-size:13px;color:#9aa3af;line-height:1.7;margin-bottom:20px">1. «Выйти» — войти в свой Google-аккаунт.<br>2. «Собрать» — собрать очередь.<br>3. Свайп: влево = корзина (30 дней откат), вправо = оставить.</div>' +
         '<button id="gs-ok" style="padding:12px 28px;border:none;border-radius:999px;background:#2f6feb;color:#fff;font-size:14px;font-weight:600">Начать</button></div>');
       document.body.appendChild(ov);
+      var okBtn = $('gs-ok');
+      if (okBtn) okBtn.focus();
       $('gs-ok').onclick = function () { localStorage.setItem('gs_first21', '1'); ov.style.display = 'none'; collect(); render(); autoScroll(); };
     }
     try { render(); } catch (e) { var hh = $('gs-hint'); if (hh) hh.textContent = 'RENDER ERR: ' + (e && e.message ? e.message : String(e)); }

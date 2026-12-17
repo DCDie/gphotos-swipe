@@ -55,6 +55,7 @@ gphotos-swipe/
 │   └── mipmap-*/             # иконки лаунчера
 ├── scripts/make_preview.py   # генератор social preview (PIL)
 ├── docs/REVIEW.md            # честный разбор: что хорошо / что плохо
+├── docs/UI-REVIEW.md         # UI-ревью по скиллам jakubkrehel/skills (контраст, motion, a11y)
 ├── logs/live_logs.log        # 7554 строк реального юза
 ├── AndroidManifest.xml       # minSdk 24, targetSdk 34, INTERNET
 └── out/App.apk               # подписанный APK
