@@ -3385,3 +3385,15 @@
 15:17:27.328 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
 15:17:48.719 [NET] xhr POST /u/0/_/PhotosUi/idv/
 15:18:14.440 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:18:28.745 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+15:18:28.839 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+15:18:39.722 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:19:05.005 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:19:30.373 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:19:55.665 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:20:21.026 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:20:46.350 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:21:11.634 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:21:36.925 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:22:02.223 [NET] xhr POST /u/0/_/PhotosUi/idv/
+15:22:27.537 [NET] xhr POST /u/0/_/PhotosUi/idv/
