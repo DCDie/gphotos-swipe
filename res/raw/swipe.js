@@ -65,7 +65,7 @@
         pushLog('NET', 'RPC ' + rpcId + ' body=' + bodyPreview);
         try {
           var cap = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
-          cap.push({ t: Date.now(), rpc: rpcId, url: String(url).slice(0, 250), body: bodyPreview });
+          cap.push({ t: Date.now(), rpc: rpcId, url: String(url).slice(0, 600), body: bodyPreview });
           if (cap.length > 40) cap = cap.slice(-40);
           localStorage.setItem('gs_rpc_capture', JSON.stringify(cap));
         } catch (e) {}
@@ -79,6 +79,32 @@
             var iek = t.match(/IEK[A-Za-z0-9_-]{20,30}/g) || [];
             var ids = t.match(/AF1Qip[A-Za-z0-9_-]{8,22}/g) || [];
             pushLog('NET', 'RESP ' + rpcId + ' iek=' + iek.length + ' ids=' + ids.length + (iek.length ? ' first=' + iek[0].slice(0, 28) : ''));
+            // пара «id фото → mediaKey» из ответа (сетка или фото-страница): скан по каждому id, первый валидный токен после него
+            try {
+              var tt = t.split('\\"').join('"');
+              var pm = {}; var reId = /"(AF1Qip[A-Za-z0-9_-]{20,44})"/g; var mId;
+              while ((mId = reId.exec(tt))) {
+                var seg = tt.slice(mId.index + mId[0].length, mId.index + mId[0].length + 500);
+                var reT = /"([A-Za-z][A-Za-z0-9_-]{19,31})"/g; var mT;
+                while ((mT = reT.exec(seg))) {
+                  var tk = mT[1];
+                  if (tk.indexOf('://') !== -1 || tk.indexOf('AF1Qip') === 0 || /^\d/.test(tk)) continue;
+                  if (!pm[mId[1]]) pm[mId[1]] = tk;
+                  break;
+                }
+              }
+              var pk = Object.keys(pm);
+              if (pk.length) {
+                window.__gsMediaMap = window.__gsMediaMap || {};
+                var n2 = 0; for (var k2 of pk) { window.__gsMediaMap[k2] = pm[k2]; if (++n2 >= 200) break; }
+                try {
+                  var mm = JSON.parse(localStorage.getItem('gs_media_map') || '{}');
+                  for (var k3 of pk) mm[k3] = pm[k3];
+                  var ks = Object.keys(mm); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function (x) { delete mm[x]; });
+                  localStorage.setItem('gs_media_map', JSON.stringify(mm));
+                } catch (e) {}
+              }
+            } catch (e) {}
             try {
               var rc = JSON.parse(localStorage.getItem('gs_resp_capture') || '[]');
               rc.push({ t: Date.now(), rpc: rpcId, iek: iek.slice(0, 8), ids: ids.slice(0, 8) });
@@ -86,8 +112,8 @@
               localStorage.setItem('gs_resp_capture', JSON.stringify(rc));
               if (t.indexOf('AF1Qip') !== -1) {
                 var ft = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
-                ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 6000) });
-                if (ft.length > 6) ft = ft.slice(-6);
+                ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 25000) });
+                if (ft.length > 4) ft = ft.slice(-4);
                 localStorage.setItem('gs_full_capture', JSON.stringify(ft));
               }
             } catch (e) {}
@@ -117,7 +143,7 @@
         var rid = rm ? rm[1].slice(0, 20) : '?';
         pushLog('NET', 'RPC ' + rid + ' xhrbody=' + String(b).replace(/\n/g, '\\n').slice(0, 1500));
         var cap = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
-        cap.push({ t: Date.now(), rpc: rid, url: (this.__gsUrl || '').slice(0, 200), body: String(b).replace(/\n/g, '\\n').slice(0, 1500) });
+        cap.push({ t: Date.now(), rpc: rid, url: String(this.__gsUrl || "").slice(0, 600), body: String(b).replace(/\n/g, '\\n').slice(0, 1500) });
         if (cap.length > 40) cap = cap.slice(-40);
         localStorage.setItem('gs_rpc_capture', JSON.stringify(cap));
       }
@@ -155,6 +181,7 @@
     var q0 = JSON.parse(localStorage.getItem('gphoto_q_v1') || '[]') || [];
     for (var i0 = 0; i0 < q0.length; i0++) { if (q0[i0] && q0[i0].id && !seen[q0[i0].id] && !store.done[q0[i0].id] && !store.kept[q0[i0].id]) { seen[q0[i0].id] = 1; queue.push(q0[i0]); } }
   } catch (e) {}
+  try { window.__gsMediaMap = JSON.parse(localStorage.getItem('gs_media_map') || '{}') || {}; } catch (e) {}
   function saveQ() { try { localStorage.setItem('gphoto_q_v1', JSON.stringify(queue)); } catch (e) {} }
   // префетч превью первых 24 карточек очереди при старте документа — когда render их выберет, картинка уже в кэше
   try {
@@ -540,6 +567,27 @@
             var alreadyTrashed = /осталось 30 дней|восстановить/i.test(document.body.innerText || '');
             if (alreadyTrashed) { pushLog('AUTOTRASH', 'бейдж уже есть → цепочка не нужна, id=' + pid.slice(0, 12)); shiftPend(pid); return; }
             if (store.done[pid] || window.__gsChainRunning) return;
+            // photo-direct: mediaKey из lcxiM-ответа этой страницы + свежий at → XwAOJf своим fetch.
+            // Без диалога Google, без его перезагрузки на сетку — ноль вспышек, страница остаётся под оверлеем.
+            var mkD2 = (window.__gsMediaMap || {})[pid] || '';
+            var atD2 = '', urlD2 = '';
+            try {
+              var capD2 = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
+              var lastD2 = capD2[capD2.length - 1];
+              if (lastD2) { urlD2 = lastD2.url || ''; var amD2 = (lastD2.body || '').match(/at=([^&]+)/); if (amD2) atD2 = decodeURIComponent(amD2[1]); }
+            } catch (e) {}
+            if (mkD2 && atD2 && urlD2) {
+              var uD2 = urlD2.replace(/rpcids=[^&]+/, 'rpcids=XwAOJf');
+              var bodyD2 = 'f.req=' + encodeURIComponent('[[["XwAOJf","[null,1,[\\"' + mkD2 + '\\",3,null,null,null,null,null,2]",null,"generic"]]]') + '&at=' + encodeURIComponent(atD2);
+              pushLog('TRASH', 'photo-direct: XwAOJf key=' + mkD2.slice(0, 10) + ' id=' + pid.slice(0, 12) + ' url=' + uD2.slice(0, 260));
+              fetch(uD2, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: bodyD2 }).then(function (r) {
+                pushLog('TRASH', 'photo-direct XwAOJf ' + r.status + ' id=' + pid.slice(0, 12));
+                try { r.clone().text().then(function (t) { pushLog('TRASH', 'photo-direct resp=' + t.slice(0, 400)); }).catch(function () {}); } catch (e) {}
+                if (r.status === 200) { window.__gsTrashRpcTs = Date.now(); if (!store.done[pid]) { store.done[pid] = 1; save(); } shiftPend(pid); window.__gsChainRunning = false; }
+                else trashChain(pid);
+              }).catch(function (e) { pushLog('TRASH', 'photo-direct err: ' + (e && e.message ? e.message : e)); trashChain(pid); });
+              return;
+            }
             trashChain(pid);
           } catch (e) {}
         }, CFG.chainDelay);
@@ -807,6 +855,28 @@
     // помечаем, что фото попало сюда из-за свайпа влево — BOOT AUTOTRASH должен цепочку именно для него
     try { sessionStorage.setItem('gs_pending_verify', id); } catch (e) {}
     pendChain(id); // персистентная очередь удаления: даже при быстром свайпе подряд фото не потеряется
+    // ПРЯМОЕ удаление с текущей страницы: mediaKey из перехваченного ответа сетки + свежий at из последнего RPC.
+    // Нет фото-страницы, нет диалога Google, нет его перезагрузки — одно движение, ноль миганий.
+    var mkD = (window.__gsMediaMap || {})[id] || '';
+    var atD = '', urlD = '';
+    try {
+      var capD = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
+      var lastD = capD[capD.length - 1];
+      if (lastD) { urlD = lastD.url || ''; var amD = (lastD.body || '').match(/at=([^&]+)/); if (amD) atD = decodeURIComponent(amD[1]); }
+    } catch (e) {}
+    if (mkD && atD && urlD) {
+      var uD = urlD.replace(/rpcids=[^&]+/, 'rpcids=XwAOJf');
+      var bodyD = 'f.req=' + encodeURIComponent('[[["XwAOJf","[null,1,[\\"' + mkD + '\\",3,null,null,null,null,null,2]",null,"generic"]]]') + '&at=' + encodeURIComponent(atD);
+      pushLog('TRASH', 'grid-direct: XwAOJf mediaKey=' + mkD.slice(0, 10) + ' id=' + id.slice(0, 12) + ' url=' + uD.slice(0, 260));
+      fetch(uD, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: bodyD }).then(function (r) {
+        pushLog('TRASH', 'grid-direct XwAOJf ' + r.status + ' id=' + id.slice(0, 12));
+        try { r.clone().text().then(function (t) { pushLog('TRASH', 'grid-direct resp=' + t.slice(0, 400)); }).catch(function () {}); } catch (e) {}
+        if (r.status === 200) { window.__gsTrashRpcTs = Date.now(); if (!store.done[id]) { store.done[id] = 1; save(); } shiftPend(id); }
+        else pendChain(id);
+      }).catch(function (e) { pushLog('TRASH', 'grid-direct err: ' + (e && e.message ? e.message : e)); pendChain(id); });
+      try { nextItem(id); render(); } catch (e) {}
+      return;
+    }
     // уже на странице фото — запускаем цепочку сразу (меню → корзина → диалог → удалить → сетка)
     if (/\/photo\//.test(location.pathname)) {
       if (window.__gsChainRunning) {
@@ -1028,13 +1098,24 @@
     // который успевает отрендериться после нашего редиректа и мелькает до первого render()
     setInterval(function () {
       try {
-        if (/\/photo\//.test(location.pathname)) {
-          var gh2 = document.querySelectorAll('button,[role="button"]');
-          for (var g2 = 0; g2 < gh2.length; g2++) {
-            var ge2 = gh2[g2];
-            if (ge2.closest('#gs-top') || ge2.closest('#gs-bar2') || ge2.closest('#gs-swipe') || ge2.closest('#gs-logov')) continue;
-            var gr2 = ge2.getBoundingClientRect();
-            if (gr2.y >= 0 && gr2.y < 200 && gr2.height > 0 && gr2.width > 0) ge2.style.display = 'none';
+        // хром Google прячем на ВСЕХ страницах (верхняя зона), не только на фото
+        var gh2 = document.querySelectorAll('button,[role="button"]');
+        for (var g2 = 0; g2 < gh2.length; g2++) {
+          var ge2 = gh2[g2];
+          if (ge2.closest('#gs-top') || ge2.closest('#gs-bar2') || ge2.closest('#gs-swipe') || ge2.closest('#gs-logov')) continue;
+          var gr2 = ge2.getBoundingClientRect();
+          if (gr2.y >= 0 && gr2.y < 200 && gr2.height > 0 && gr2.width > 0) ge2.style.display = 'none';
+        }
+        // диалог Google «Удалить» — нулевая прозрачность: цепочка кликает его JS-кнопки, визуально его нет
+        var dlg2 = document.querySelectorAll('[role="dialog"],[role="alertdialog"]');
+        for (var d2 = 0; d2 < dlg2.length; d2++) { dlg2[d2].style.opacity = '0'; dlg2[d2].style.pointerEvents = 'none'; }
+        // тост «N фото перемещено в корзину» — прячем верхнюю полосу
+        var tv2 = document.querySelectorAll('div,span');
+        for (var t2 = 0; t2 < tv2.length && t2 < 400; t2++) {
+          var tr2 = tv2[t2].getBoundingClientRect();
+          if (tr2.y < 160 && tr2.height > 0) {
+            var tx2 = tv2[t2].textContent || '';
+            if (/перемещено в корзину/.test(tx2) && tx2.length < 90) tv2[t2].style.display = 'none';
           }
         }
         if (localStorage.getItem('gs_hint_done') === '1') {
