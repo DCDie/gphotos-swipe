@@ -52,13 +52,50 @@
     if (!selfUrl) pushLog('NET', 'fetch ' + url.slice(0, 140));
     // логируем тело запроса для batchexecute RPC
     var opts = arguments[1];
-    if (opts && opts.body && /batchexecute/.test(url)) {
+    if (/batchexecute/.test(url)) {
       var rpcMatch = url.match(/rpcids=([^&]+)/);
       var rpcId = rpcMatch ? rpcMatch[1].slice(0, 20) : '?';
-      var bodyPreview = String(opts.body).slice(0, 300);
-      pushLog('NET', 'RPC ' + rpcId + ' body=' + bodyPreview);
+      var reqObj = arguments[0];
+      var bodyPromise;
+      if (opts && opts.body) bodyPromise = Promise.resolve(String(opts.body));
+      else if (reqObj && typeof reqObj.clone === 'function') bodyPromise = reqObj.clone().text().catch(function () { return 'REQ_TEXT_ERR'; });
+      else bodyPromise = Promise.resolve('NONE(opts=' + (opts ? Object.keys(opts).join(',') : 'null') + ')');
+      bodyPromise.then(function (b) {
+        var bodyPreview = String(b).replace(/\n/g, '\\n').slice(0, 2500);
+        pushLog('NET', 'RPC ' + rpcId + ' body=' + bodyPreview);
+        try {
+          var cap = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
+          cap.push({ t: Date.now(), rpc: rpcId, url: String(url).slice(0, 250), body: bodyPreview });
+          if (cap.length > 40) cap = cap.slice(-40);
+          localStorage.setItem('gs_rpc_capture', JSON.stringify(cap));
+        } catch (e) {}
+      });
     }
-    return origFetch.apply(this, arguments).then(function (r) {
+    var p = origFetch.apply(this, arguments);
+    if (/batchexecute/.test(url)) {
+      p.then(function (r) {
+        try {
+          r.clone().text().then(function (t) {
+            var iek = t.match(/IEK[A-Za-z0-9_-]{20,30}/g) || [];
+            var ids = t.match(/AF1Qip[A-Za-z0-9_-]{8,22}/g) || [];
+            pushLog('NET', 'RESP ' + rpcId + ' iek=' + iek.length + ' ids=' + ids.length + (iek.length ? ' first=' + iek[0].slice(0, 28) : ''));
+            try {
+              var rc = JSON.parse(localStorage.getItem('gs_resp_capture') || '[]');
+              rc.push({ t: Date.now(), rpc: rpcId, iek: iek.slice(0, 8), ids: ids.slice(0, 8) });
+              if (rc.length > 20) rc = rc.slice(-20);
+              localStorage.setItem('gs_resp_capture', JSON.stringify(rc));
+              if (t.indexOf('AF1Qip') !== -1) {
+                var ft = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
+                ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 6000) });
+                if (ft.length > 6) ft = ft.slice(-6);
+                localStorage.setItem('gs_full_capture', JSON.stringify(ft));
+              }
+            } catch (e) {}
+          }).catch(function () {});
+        } catch (e) {}
+      }).catch(function () {});
+    }
+    return p.then(function (r) {
       if (!selfUrl) pushLog('NET', '→ ' + r.status + ' ' + url.slice(0, 100));
       if (r.status === 200 && /rpcids=zy0IHe/.test(url)) pushLog('TRASH', 'RPC zy0IHe 200 → фото в корзине');
       if (r.status === 200 && /rpcids=XwAOJf/.test(url)) {
@@ -71,7 +108,22 @@
     });
   };
   var origOpen = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function (m, u) { if (LOG_HOST && String(u).indexOf(LOG_HOST) === -1) pushLog('NET', 'xhr ' + m + ' ' + String(u).slice(0, 140)); return origOpen.apply(this, arguments); };
+  XMLHttpRequest.prototype.open = function (m, u) { this.__gsUrl = String(u); if (LOG_HOST && this.__gsUrl.indexOf(LOG_HOST) === -1) pushLog('NET', 'xhr ' + m + ' ' + this.__gsUrl.slice(0, 140)); return origOpen.apply(this, arguments); };
+  var origSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send = function (b) {
+    try {
+      if (b && /batchexecute/.test(this.__gsUrl || '')) {
+        var rm = (this.__gsUrl || '').match(/rpcids=([^&]+)/);
+        var rid = rm ? rm[1].slice(0, 20) : '?';
+        pushLog('NET', 'RPC ' + rid + ' xhrbody=' + String(b).replace(/\n/g, '\\n').slice(0, 1500));
+        var cap = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
+        cap.push({ t: Date.now(), rpc: rid, url: (this.__gsUrl || '').slice(0, 200), body: String(b).replace(/\n/g, '\\n').slice(0, 1500) });
+        if (cap.length > 40) cap = cap.slice(-40);
+        localStorage.setItem('gs_rpc_capture', JSON.stringify(cap));
+      }
+    } catch (e) {}
+    return origSend.apply(this, arguments);
+  };
   // лог изменений URL
   var lastHref = location.href;
   setInterval(function () { if (location.href !== lastHref) { pushLog('NAV', lastHref.slice(0, 90) + ' → ' + location.href.slice(0, 90)); lastHref = location.href; } }, CFG.navPoll);
@@ -104,6 +156,13 @@
     for (var i0 = 0; i0 < q0.length; i0++) { if (q0[i0] && q0[i0].id && !seen[q0[i0].id] && !store.done[q0[i0].id] && !store.kept[q0[i0].id]) { seen[q0[i0].id] = 1; queue.push(q0[i0]); } }
   } catch (e) {}
   function saveQ() { try { localStorage.setItem('gphoto_q_v1', JSON.stringify(queue)); } catch (e) {} }
+  // префетч превью первых 24 карточек очереди при старте документа — когда render их выберет, картинка уже в кэше
+  try {
+    for (var pf0 = 0; pf0 < queue.length && pf0 < 24; pf0++) {
+      var pt = queue[pf0].thumb;
+      if (pt) { try { var pimg = new Image(); pimg.src = pt; queue[pf0].pf = 1; } catch (e) {} }
+    }
+  } catch (e) {}
   pushLog('BOOT', 'href=' + location.pathname + ' queue=' + queue.length + ' done=' + Object.keys(store.done || {}).length + ' kept=' + Object.keys(store.kept || {}).length);
   // верификация на BOOT: если есть pending-фото и тост «перемещено» / бейдж «30 дней» — подтверждаем;
   // на фото-странице без сигнала оставляем pending — цепочка через 20с перейдёт на сетку, где будет второй шанс
@@ -270,6 +329,10 @@
       saveQ();
       var it = queue[queue.length - 1];
       queueThumb(it);
+      // префетч превью первых 30 карточек документа: когда render выберет их — картинка уже в кэше, чёрного окна нет
+      try {
+        if (thumb && (window.__gsPfN = (window.__gsPfN || 0) + 1) <= 30) { var pf = new Image(); pf.src = thumb; it.pf = 1; }
+      } catch (e) {}
     }
   }
 
@@ -351,6 +414,16 @@
     } else if (orig && orig.indexOf('lh3.googleusercontent.com') !== -1) {
       big = orig.replace(/=s\d+/, '=s1600');
     }
+    // мгновенный кадр из сессии (сохранён при свайпе на сетке, уже в HTTP-кэше) — пока грузится big
+    try {
+      var snt = sessionStorage.getItem('gs_next_thumb') || '';
+      var snid = sessionStorage.getItem('gs_next_id') || '';
+      if (snt && snid === item.id) {
+        card.style.backgroundImage = 'url("' + snt + '")';
+        card.style.backgroundSize = 'cover'; card.style.backgroundRepeat = 'no-repeat'; card.style.backgroundPosition = 'center';
+        sessionStorage.removeItem('gs_next_thumb'); sessionStorage.removeItem('gs_next_id');
+      }
+    } catch (e) {}
     function apply(u) {
       if (u) { card.style.backgroundImage = 'url("' + u + '")'; card.style.backgroundSize = 'cover'; card.style.backgroundRepeat = 'no-repeat'; card.style.backgroundPosition = 'center'; card.dataset.bgSet = '1';
         // горизонтальные фото показываем целиком (contain), вертикальные — заполняем карточку (cover)
@@ -365,7 +438,14 @@
         img.src = u; }
       else { card.style.backgroundImage = 'none'; card.dataset.bgSet = ''; }
     }
-    apply(big);
+    // big ставим только после успешной загрузки, чтобы не стирать мгновенный сессионный кадр чёрным пустым фоном
+    if (!big || big === orig) {
+      apply(big || orig);
+    } else {
+      var imP = new Image();
+      imP.onload = function () { if (card.dataset.cur === item.id) apply(big); };
+      imP.src = big;
+    }
     // подписанный fife-URL может работать только с исходным размером (большой → 403): откат на orig, потом рефреш через iframe
     if (big && big !== orig) {
       var im = new Image();
@@ -515,9 +595,17 @@
       if (cur) { for (var z = 0; z < queue.length; z++) if (queue[z].id === cur) { item = queue[z]; break; } }
     }
     if (!item) {
+      // на фото-странице сначала пробуем фото, сохранённое при свайпе с сетки — его превью уже в кэше, покажем мгновенно
+      var sni = ''; try { sni = sessionStorage.getItem('gs_next_id') || ''; } catch (e) {}
+      if (sni) { for (var sz = 0; sz < queue.length; sz++) if (queue[sz].id === sni && queue[sz].thumb && !badThumb(queue[sz].thumb)) { item = queue[sz]; break; } }
+    }
+    if (!item) {
       var withT = [];
       for (var w = 0; w < queue.length; w++) if (queue[w].thumb && !badThumb(queue[w].thumb)) withT.push(queue[w]);
       if (shownHist.length) withT = withT.filter(function (x) { return shownHist.indexOf(x.id) === -1; });
+      // приоритет карточкам с префетченными превью — мгновенный показ без чёрного окна
+      var pfT = withT.filter(function (x) { return x.pf; });
+      if (pfT.length) withT = pfT;
       item = withT.length ? withT[Math.floor(Math.random() * withT.length)] : queue[Math.floor(Math.random() * queue.length)];
     }
     try { localStorage.setItem('gs_cur', item.id); } catch (e) {}
@@ -733,6 +821,22 @@
     // единый надёжный путь: сразу показываем следующее фото, редирект на фото-страницу,
     // BOOT AUTOTRASH через 6с удалит текущее — удаление идёт в фоне под оверлеем
     try { nextItem(id); render(); } catch (e) {}
+    // мгновенный фолбэк-кадр: превью следующего фото рисуем НА СЕТКЕ сразу (до редиректа) и сохраняем в сессию для фото-страницы
+    try {
+      var el = $('gs-swipe'); var nid = el && el.dataset.cur;
+      if (nid) {
+        var ni = null; for (var qz = 0; qz < queue.length; qz++) if (queue[qz].id === nid) { ni = queue[qz]; break; }
+        if (ni && ni.thumb) {
+          sessionStorage.setItem('gs_next_thumb', ni.thumb);
+          sessionStorage.setItem('gs_next_id', nid);
+          try { var pre = new Image(); pre.src = ni.thumb; } catch (e2) {}
+          // рисую прямо сейчас на сеточной карточке — чёрного окна во время редиректа нет
+          el.style.backgroundImage = 'url("' + ni.thumb + '")';
+          el.style.backgroundSize = 'cover'; el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundPosition = 'center';
+          el.dataset.bgSet = '1';
+        }
+      }
+    } catch (e) {}
     pendChain(id);
     var b = location.href.split('/u/')[0].replace(/\/$/, ''); var u = (location.pathname.match(/\/u\/(\d+)/) || [,'0'])[1];
     pushLog('TRASH', 'фон: следующее фото показано, фото ' + id.slice(0, 12) + ' в очереди удаления (попыток: ' + (JSON.parse(localStorage.getItem('gs_pending_chain') || '[]').length) + ')');
