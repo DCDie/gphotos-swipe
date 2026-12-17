@@ -112,9 +112,11 @@
               localStorage.setItem('gs_resp_capture', JSON.stringify(rc));
               if (t.indexOf('AF1Qip') !== -1) {
                 var ft = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
+                if (/zy0IHe/.test(rpcId)) ft = ft.filter(function (e2) { return !/zy0IHe/.test(e2.rpc || ''); });
                 ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 30000) });
-                if (ft.length > 4) ft = ft.slice(-4);
+                if (ft.length > 6) ft = ft.slice(-6);
                 localStorage.setItem('gs_full_capture', JSON.stringify(ft));
+                if (/zy0IHe/.test(rpcId)) { try { render(); } catch (e2) {} }
               }
             } catch (e) {}
           }).catch(function () {});
@@ -152,7 +154,7 @@
   };
   // лог изменений URL
   var lastHref = location.href;
-  setInterval(function () { if (location.href !== lastHref) { pushLog('NAV', lastHref.slice(0, 90) + ' → ' + location.href.slice(0, 90)); lastHref = location.href; try { render(); } catch (e) {} } }, CFG.navPoll);
+  setInterval(function () { if (location.href !== lastHref) { pushLog('NAV', lastHref.slice(0, 90) + ' → ' + location.href.slice(0, 90)); lastHref = location.href; try { render(); } catch (e) { pushLog('ERR', 'render NAV: ' + (e && e.message ? e.message : e) + ' @ ' + (e && e.lineNumber ? e.lineNumber : '?')); } } }, CFG.navPoll);
 
   var store = {};
   try { store = JSON.parse(localStorage.getItem('gphoto_swipe_v1') || '{}') || {}; } catch (e) { store = {}; }
@@ -629,7 +631,7 @@
       try {
         var ft0 = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
         for (var zi = ft0.length - 1; zi >= 0; zi--) {
-          if (/zy0IHe/.test(ft0[zi].rpc || '') && Date.now() - (ft0[zi].t || 0) < 120000) {
+          if (/zy0IHe/.test(ft0[zi].rpc || '')) {
             var seenT = {}; var cnt = 0;
             (ft0[zi].text.match(/AF1Qip[A-Za-z0-9_-]{20,44}/g) || []).forEach(function (x) { if (!seenT[x]) { seenT[x] = 1; cnt++; } });
             if (cnt > 0) tl = cnt;
@@ -638,9 +640,33 @@
         }
       } catch (e) {}
       if (tc) tc.textContent = 'корзина: ' + tl + ' · ещё ' + queue.length;
-      card.style.display = 'none'; card.style.transform = '';
-      pushLog('RENDER', 'trash-страница: карточка скрыта, корзина=' + tl);
-      return;
+      // свой запрос списка корзины (страница не всегда шлёт zy0IHe при входе) — один раз на просмотр
+      if (!window.__zyDone) {
+        window.__zyDone = true;
+        try {
+          var capZ = JSON.parse(localStorage.getItem('gs_rpc_capture') || '[]');
+          var lastZ = capZ[capZ.length - 1];
+          if (lastZ && lastZ.url && lastZ.body) {
+            var atZ = (lastZ.body.match(/at=([^&]+)/) || [])[1] || '';
+            var urlZ = lastZ.url.replace(/rpcids=[^&]+/, 'rpcids=zy0IHe');
+            var bodyZ = 'f.req=' + encodeURIComponent('[[["zy0IHe","[]",null,"1"]]]') + '&at=' + encodeURIComponent(decodeURIComponent(atZ)) + '&';
+            fetch(urlZ, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: bodyZ }).then(function (r) {
+              if (r.status !== 200) return;
+              r.text().then(function (t2) {
+                var seenZ = {}; var cntZ = 0;
+                (t2.match(/AF1Qip[A-Za-z0-9_-]{20,44}/g) || []).forEach(function (x) { if (!seenZ[x]) { seenZ[x] = 1; cntZ++; } });
+                if (cntZ > 0) {
+                  tl = cntZ;
+                  if (tc) tc.textContent = 'корзина: ' + cntZ + ' · ещё ' + queue.length;
+                  pushLog('TRASH', 'свой zy0IHe: корзина=' + cntZ);
+                }
+              }).catch(function () {});
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      // карточку НЕ прячем: на корзине пользователь продолжает свайпы поверх тёмного фона — иначе чёрный экран
+      pushLog('RENDER', 'trash-страница: корзина=' + tl + ', карточка показана поверх');
     }
     if (onPhoto) {
       // обычный просмотр оригинала (тап по карточке без свайпа) — прячем оверлей И тёмный фон, фото/видео видно целиком
@@ -666,7 +692,7 @@
     // на сетке держим текущую карточку (память в localStorage) — после возврата из корзины не скачет;
     // на странице фото сразу показываем СЛЕДУЮщее (показывать то же фото не надо)
     var item = null;
-    if (!onPhoto && !onTrash) {
+    if (!onPhoto) {
       var cur = null; try { cur = localStorage.getItem('gs_cur'); } catch (e) {}
       if (cur) { for (var z = 0; z < queue.length; z++) if (queue[z].id === cur) { item = queue[z]; break; } }
     }
