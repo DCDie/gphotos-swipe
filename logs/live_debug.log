@@ -1948,3 +1948,4 @@
 14:53:23.517 [NET] xhr POST /u/0/_/PhotosUi/idv/
 14:53:37.820 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
 14:53:37.968 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+14:53:48.824 [NET] xhr POST /u/0/_/PhotosUi/idv/
