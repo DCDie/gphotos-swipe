@@ -417,8 +417,18 @@
     var doneN = Object.keys(store.done).length;
     var keptN = Object.keys(store.kept).length;
     var tc = $('gs-topcnt');
+    var topEl = $('gs-top');
     if (tc) {
-      if (!/\/photo\//.test(location.pathname)) tc.style.display = ''; // на фото-странице пилюля прячется — на сетке восстанавливаем
+      if (onPhoto) {
+        // на фото-странице пилюля переезжает влево, рядом с ← (там нет места справа: иконки Google)
+        tc.style.display = '';
+        tc.style.marginLeft = '10px';
+        if (topEl) topEl.style.justifyContent = 'flex-start';
+      } else {
+        tc.style.display = '';
+        tc.style.marginLeft = '';
+        if (topEl) topEl.style.justifyContent = 'space-between';
+      }
       tc.textContent = queue.length + ' фото · ' + doneN + ' в корзине';
     }
     var card = $('gs-swipe');
@@ -495,8 +505,6 @@
       }
       // фоновое удаление (pending совпадает) — тёмный фон должен быть виден под карточкой
       var bgE2 = $('gs-bg'); if (bgE2 && pv0 === m[1]) bgE2.style.display = 'block';
-      // на фото-странице пилюля-счётчика нет места: она лежала ровно на иконке «В корзину» (327,12,40x40)
-      var tc3 = $('gs-topcnt'); if (tc3) tc3.style.display = 'none';
     }
     if (!queue.length) { card.style.display = 'none'; return; }
     // на сетке держим текущую карточку (память в localStorage) — после возврата из корзины не скачет;
@@ -912,7 +920,7 @@
       $('gs-ok').onclick = function () { localStorage.setItem('gs_first21', '1'); ov.style.display = 'none'; collect(); render(); autoScroll(); };
     }
     try { render(); } catch (e) { var hh = $('gs-hint'); if (hh) hh.textContent = 'RENDER ERR: ' + (e && e.message ? e.message : String(e)); }
-    // страховка: подсказка скрыта после первого действия; на фото-странице каждые 1.2с прячем хром Google,
+    // страховка: подсказка скрыта после первого действия; на фото-странице каждые 0.5с прячем хром Google,
     // который успевает отрендериться после нашего редиректа и мелькает до первого render()
     setInterval(function () {
       try {
@@ -930,7 +938,7 @@
           if (h && getComputedStyle(h).display !== 'none') { h.style.transition = 'none'; h.style.opacity = '0'; h.style.display = 'none'; }
         }
       } catch (e) {}
-    }, 1200);
+    }, 500);
   }
   build();
   try { document.documentElement.setAttribute('data-gsv', '50'); } catch (e) {}
