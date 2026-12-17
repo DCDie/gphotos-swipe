@@ -3,7 +3,8 @@
 const expr = process.argv[2];
 const res = await fetch('http://localhost:9222/json');
 const targets = await res.json();
-const page = targets.find(t => t.type === 'page') || targets[0];
+// приоритет — целевой документ Google Photos (не служебные таргеты с opaque origin)
+const page = targets.find(t => t.type === 'page' && /photos\.google\.com/.test(t.url || '')) || targets.find(t => t.type === 'page') || targets[0];
 if (!page) { console.error('NO_TARGET'); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 let id = 0;
