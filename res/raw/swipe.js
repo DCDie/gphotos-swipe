@@ -735,7 +735,7 @@
       '#gs-bar2 button,#gs-top button,#gs-logov button{transition:transform .15s ease-out;-webkit-tap-highlight-color:transparent}' +
       '#gs-bar2 button:active,#gs-top button:active,#gs-logov button:active{transform:scale(.96)}' +
       '#gs-swipe button:active{transform:scale(.96);-webkit-tap-highlight-color:transparent}' +
-      '#gs-back:focus-visible,#gs-collect:focus-visible,#gs-next:focus-visible,#gs-out:focus-visible,#gs-ok:focus-visible,#gs-logov button:focus-visible,#gs-act-l:focus-visible,#gs-act-r:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}' +
+      '#gs-back:focus-visible,#gs-collect:focus-visible,#gs-next:focus-visible,#gs-out:focus-visible,#gs-ok:focus-visible,#gs-logov button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}' +
       '#gs-topcnt{font-variant-numeric:tabular-nums}';
     document.head.appendChild(styleEl);
     var bg = document.createElement('div'); bg.id = 'gs-bg';
@@ -744,7 +744,7 @@
 
     var top = document.createElement('div'); top.id = 'gs-top';
     top.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99995;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:rgba(13,15,18,.97);';
-    ins(top, '<button id="gs-back" aria-label="Назад" style="pointer-events:auto;width:40px;height:40px;border:none;border-radius:999px;background:#16181c;border:1px solid #22262c;color:#aab2bd;font-size:18px;font-weight:800;margin-right:10px">←</button>' +
+    ins(top, '<button id="gs-back" aria-label="Назад" style="pointer-events:auto;width:40px;height:40px;border:none;border-radius:999px;background:#16181c;border:1px solid #22262c;color:#aab2bd;font-size:18px;font-weight:800;margin-right:10px;display:flex;align-items:center;justify-content:center;line-height:1;padding-bottom:2px">←</button>' +
       '<div id="gs-topcnt" role="status" aria-live="polite" style="font-size:12px;color:#9aa3af;background:#16181c;border:1px solid #22262c;border-radius:999px;padding:6px 12px;pointer-events:none">—</div>');
     document.body.appendChild(top);
     var gb = $('gs-back');
@@ -765,7 +765,7 @@
       var ttl = document.createElement('div'); ttl.textContent = 'Логи (' + LOGS.length + ')'; ttl.style.cssText = 'font-size:14px;font-weight:700;color:#e6e8eb;flex:1;';
       var bCopy = document.createElement('button'); bCopy.textContent = 'Скопировать'; bCopy.style.cssText = 'padding:9px 16px;border:none;border-radius:999px;background:#2f6feb;color:#fff;font-size:13px;font-weight:600;';
       var bDl = document.createElement('button'); bDl.textContent = 'Скачать'; bDl.style.cssText = 'padding:9px 16px;border:none;border-radius:999px;background:#22252b;color:#9aa3af;font-size:13px;font-weight:600;';
-      var bClose = document.createElement('button'); bClose.textContent = '✕'; bClose.style.cssText = 'width:38px;height:38px;border:none;border-radius:999px;background:#22252b;color:#ff5c5c;font-size:16px;font-weight:800;';
+      var bClose = document.createElement('button'); bClose.textContent = '✕'; bClose.style.cssText = 'width:38px;height:38px;border:none;border-radius:999px;background:#22252b;color:#ff5c5c;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1';
       hd.appendChild(ttl); hd.appendChild(bCopy); hd.appendChild(bDl); hd.appendChild(bClose);
       var pre = document.createElement('pre');
       pre.style.cssText = 'flex:1;overflow:auto;overscroll-behavior:contain;background:#16181c;border:1px solid #22262c;border-radius:14px;padding:12px;font-size:11px;line-height:1.5;color:#aab2bd;white-space:pre-wrap;word-break:break-all;margin:0;';
@@ -796,8 +796,6 @@
     ins(card, '<div id="gs-overlay" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:rgba(255,77,79,.0);transition:opacity .45s ease-out, background .3s ease"></div>' +
       '<div id="gs-badge-l" style="position:absolute;top:24px;left:20px;transform:rotate(-12deg);border:2px solid #ff5c5c;color:#ff5c5c;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.05em;opacity:0;background:rgba(10,12,14,.5)">УДАЛИТЬ</div>' +
       '<div id="gs-badge-r" style="position:absolute;top:24px;right:20px;transform:rotate(12deg);border:2px solid #34d399;color:#34d399;padding:7px 16px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.05em;opacity:0;background:rgba(10,12,14,.5)">ОСТАВИТЬ</div>' +
-      '<button id="gs-act-l" aria-label="Удалить фото (в корзину)" style="position:absolute;bottom:16px;left:16px;z-index:6;width:52px;height:52px;border:none;border-radius:999px;background:rgba(13,15,18,.82);border:1px solid rgba(255,92,92,.55);color:#ff5c5c;font-size:20px;font-weight:800;pointer-events:auto;backdrop-filter:blur(8px)">←</button>' +
-      '<button id="gs-act-r" aria-label="Оставить фото" style="position:absolute;bottom:16px;right:16px;z-index:6;width:52px;height:52px;border:none;border-radius:999px;background:rgba(13,15,18,.82);border:1px solid rgba(52,211,153,.55);color:#34d399;font-size:20px;font-weight:800;pointer-events:auto;backdrop-filter:blur(8px)">→</button>' +
       '<div style="background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(8,10,12,.82) 100%);padding:26px 16px 14px;text-align:center">' +
       '<div id="gs-hint" style="display:inline-block;font-size:12px;color:#aab2bd;background:rgba(16,18,22,.72);border:1px solid #23272e;border-radius:999px;padding:7px 14px">← удалить · → оставить</div></div>');
     document.body.appendChild(card);
@@ -875,7 +873,7 @@
     var bar = document.createElement('div'); bar.id = 'gs-bar2';
     bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99992;display:flex;align-items:center;gap:10px;background:rgba(13,15,18,.92);border:1px solid #1c2026;border-radius:999px;padding:10px 14px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);';
     ins(bar, '<button id="gs-collect" style="padding:14px 26px;border:none;border-radius:999px;background:linear-gradient(135deg,#2f6feb,#2456c4);color:#fff;font-size:14px;font-weight:700">Собрать</button>' +
-      '<button id="gs-next" aria-label="Обновить очередь" style="width:52px;height:52px;border:none;border-radius:999px;background:#22252b;color:#8b93a1;font-size:16px">⟳</button>' +
+      '<button id="gs-next" aria-label="Обновить очередь" style="width:64px;height:64px;border:none;border-radius:999px;background:#22252b;color:#34d399;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1">⟳</button>' +
       '<button id="gs-out" style="font-size:13px;color:#8b93a1;background:none;border:none;padding:12px 10px">Выйти</button>');
     document.body.appendChild(bar);
     $('gs-collect').onclick = function () { if (onPhoto || onTrash) location.href = 'https://photos.google.com/'; else autoScroll(); };
