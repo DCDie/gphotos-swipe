@@ -12211,3 +12211,178 @@ TEST-ROOT-DOC
 20:11:33.334 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
 20:11:44.214 [NET] xhr POST /u/0/_/PhotosUi/idv/
 20:12:09.546 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:12:23.402 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:12:23.531 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:12:34.892 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:13:00.166 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:13:25.498 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:13:50.824 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:14:16.146 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:14:41.482 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:15:06.790 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:15:32.092 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:15:57.454 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:16:22.722 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:16:48.035 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:17:13.382 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:17:39.105 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:18:04.532 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:18:29.956 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:18:55.373 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:19:20.769 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:19:46.086 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:20:11.385 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:20:14.951 [TOUCH] start x=148.1904754638672 y=506.66668701171875 card=AF1QipNUQNLF
+20:20:15.230 [SWIPE] → ОСТАВИТЬ card=AF1QipNUQNLF dx=262
+20:20:15.235 [SWIPE] → ОСТАВИТЬ card=AF1QipNUQNLF
+20:20:15.463 [RENDER] trash-страница: карточка скрыта, корзина=7
+20:20:36.674 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:21:01.954 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:21:27.225 [NET] xhr POST /u/0/_/PhotosUi/idv/
+20:21:47.261 [BOOT] href=/ queue=219 done=4 kept=70
+20:21:47.278 [RENDER] карточка AF1QipNw_KnjgG-W thumb=есть queue=219 counter=219/4
+20:21:47.935 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:48.061 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=eNG3nf&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.149 [NET] RPC eNG3nf body=f.req=%5B%5B%5B%22eNG3nf%22%2C%22%5B%5B%5B%5Bnull%2C%5C%22115110031536639190823%5C%22%5D%5D%2C%5Bnull%2C%5B%5D%2C%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5D%5D%2C%5Bnull%2Cnull%2C%5B%5B%5D%5D%5D%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5D%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.220 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=ZSBAec&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.225 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=KI4Ef&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_20261214
+20:21:48.247 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=fYs1bd&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.295 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=O3G8Nd&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.314 [NET] RPC ZSBAec body=f.req=%5B%5B%5B%22ZSBAec%22%2C%22%5B%5B%5B%5Bnull%2C0%2C100%5D%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.316 [NET] RPC KI4Ef body=f.req=%5B%5B%5B%22KI4Ef%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.318 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:48.321 [NET] RPC fYs1bd body=f.req=%5B%5B%5B%22fYs1bd%22%2C%22%5Bnull%2C%5B%5B1%2C2%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.377 [NET] RPC O3G8Nd body=f.req=%5B%5B%5B%22O3G8Nd%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.382 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=eNG3nf&source-path=%2F&f.sid=501299725
+20:21:48.425 [NET] RESP eNG3nf iek=0 ids=2
+20:21:48.460 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:48.468 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=frGlJf&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.483 [NET] RPC frGlJf body=f.req=%5B%5B%5B%22frGlJf%22%2C%22%5Bnull%2C1%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.492 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=ZSBAec&source-path=%2F&f.sid=501299725
+20:21:48.498 [NET] RESP ZSBAec iek=0 ids=40
+20:21:48.520 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:48.541 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=KI4Ef&source-path=%2F&f.sid=5012997254
+20:21:48.547 [NET] RESP KI4Ef iek=0 ids=0
+20:21:48.556 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zKAP2e&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.563 [NET] RPC zKAP2e body=f.req=%5B%5B%5B%22zKAP2e%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.570 [NET] xhr POST https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:48.600 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=O3G8Nd&source-path=%2F&f.sid=501299725
+20:21:48.604 [NET] RESP O3G8Nd iek=0 ids=6
+20:21:48.716 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=fYs1bd&source-path=%2F&f.sid=501299725
+20:21:48.721 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.733 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=coHGbf&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.738 [NET] RESP fYs1bd iek=0 ids=0
+20:21:48.752 [NET] RPC feDIUb body=f.req=%5B%5B%5B%22feDIUb%22%2C%22%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5B88%2Cnull%2Cnull%2C0%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.753 [NET] RPC coHGbf body=f.req=%5B%5B%5B%22coHGbf%22%2C%22%5B%5B%5B2%5D%5D%2C%5B%5B1%2C4%5D%2C%5B4%5D%2C%5B1%2C4%5D%2Cnull%2Cnull%2C%5B1%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:48.896 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zKAP2e&source-path=%2F&f.sid=501299725
+20:21:48.902 [NET] RESP zKAP2e iek=0 ids=0
+20:21:48.953 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=coHGbf&source-path=%2F&f.sid=501299725
+20:21:48.962 [NET] RESP coHGbf iek=0 ids=0
+20:21:48.972 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=501299725
+20:21:48.980 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_2026121
+20:21:48.997 [NET] RESP feDIUb iek=0 ids=0
+20:21:49.005 [NET] RPC feDIUb body=f.req=%5B%5B%5B%22feDIUb%22%2C%22%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5B89%2Cnull%2C0%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:49.108 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=frGlJf&source-path=%2F&f.sid=501299725
+20:21:49.129 [NET] RESP frGlJf iek=0 ids=58
+20:21:49.225 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=501299725
+20:21:49.239 [NET] RESP feDIUb iek=0 ids=0
+20:21:49.803 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=x5vKt&source-path=%2F&f.sid=5012997254977530325&bl=boq_photosuiserver_20261214
+20:21:49.813 [NET] RPC x5vKt body=f.req=%5B%5B%5B%22x5vKt%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:50.030 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=x5vKt&source-path=%2F&f.sid=5012997254
+20:21:50.046 [NET] RESP x5vKt iek=0 ids=0
+20:21:50.825 [NET] fetch https://photos.google.com/_/PhotosUi/browserinfo?f.sid=5012997254977530325&bl=boq_photosuiserver_20261214.08_p1&hl=ru&soc-app=165&soc-platfo
+20:21:51.057 [NET] → 200 https://photos.google.com/_/PhotosUi/browserinfo?f.sid=5012997254977530325&bl=boq_photosuiserver_202
+20:21:57.939 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:58.089 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:58.452 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:58.582 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:58.855 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zy0IHe&source-path=%2Ftrash&f.sid=5012997254977530325&bl=boq_photosuiserver_20
+20:21:58.909 [NET] RPC zy0IHe body=f.req=%5B%5B%5B%22zy0IHe%22%2C%22%5B%5D%22%2Cnull%2C%221%22%5D%5D%5D&at=AD2MMXEq6lVWIkxsU9W7wCdIe-5B%3A1797538904961&
+20:21:59.155 [NAV] https://photos.google.com/ → https://photos.google.com/trash
+20:21:59.204 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zy0IHe&source-path=%2Ftrash&f.sid=5012
+20:21:59.207 [TRASH] RPC zy0IHe 200 → фото в корзине
+20:21:59.260 [NET] RESP zy0IHe iek=0 ids=80
+20:21:59.392 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:21:59.492 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:22:08.863 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:22:08.984 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:22:13.419 [NET] xhr POST /_/PhotosUi/idv/
+20:22:18.471 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:22:18.577 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:22:38.676 [NET] xhr POST /_/PhotosUi/idv/
+20:23:03.984 [NET] xhr POST /_/PhotosUi/idv/
+20:23:18.851 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:18.987 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:28.626 [BOOT] href=/ queue=219 done=4 kept=70
+20:23:28.633 [RENDER] карточка AF1QipNw_KnjgG-W thumb=есть queue=219 counter=219/4
+20:23:37.360 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=eNG3nf&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.364 [NET] RPC eNG3nf body=f.req=%5B%5B%5B%22eNG3nf%22%2C%22%5B%5B%5B%5Bnull%2C%5C%22115110031536639190823%5C%22%5D%5D%2C%5Bnull%2C%5B%5D%2C%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5D%5D%2C%5Bnull%2Cnull%2C%5B%5B%5D%5D%5D%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5D%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.446 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:37.504 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=l5andd&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.514 [NET] RPC l5andd body=f.req=%5B%5B%5B%22l5andd%22%2C%22%5B1797490314%2C1793397600%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.532 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=ZSBAec&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.535 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=KI4Ef&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_2026121
+20:23:37.545 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=fYs1bd&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.557 [NET] RPC ZSBAec body=f.req=%5B%5B%5B%22ZSBAec%22%2C%22%5B%5B%5B%5Bnull%2C0%2C100%5D%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.561 [NET] RPC KI4Ef body=f.req=%5B%5B%5B%22KI4Ef%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.562 [NET] RPC fYs1bd body=f.req=%5B%5B%5B%22fYs1bd%22%2C%22%5Bnull%2C%5B%5B1%2C2%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.579 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=frGlJf&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.600 [NET] RPC frGlJf body=f.req=%5B%5B%5B%22frGlJf%22%2C%22%5Bnull%2C1%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.605 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=O3G8Nd&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.616 [NET] RPC O3G8Nd body=f.req=%5B%5B%5B%22O3G8Nd%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.713 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=eNG3nf&source-path=%2F&f.sid=-69721767
+20:23:37.721 [NET] RESP eNG3nf iek=0 ids=2
+20:23:37.788 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:37.802 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=ZSBAec&source-path=%2F&f.sid=-69721767
+20:23:37.809 [NET] RESP ZSBAec iek=0 ids=40
+20:23:37.822 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=KI4Ef&source-path=%2F&f.sid=-697217674
+20:23:37.830 [NET] RESP KI4Ef iek=0 ids=0
+20:23:37.883 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zKAP2e&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:37.887 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=O3G8Nd&source-path=%2F&f.sid=-69721767
+20:23:37.891 [NET] RPC zKAP2e body=f.req=%5B%5B%5B%22zKAP2e%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:37.894 [NET] RESP O3G8Nd iek=0 ids=6
+20:23:38.015 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=fYs1bd&source-path=%2F&f.sid=-69721767
+20:23:38.034 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:38.060 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=coHGbf&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:38.091 [NET] RESP fYs1bd iek=0 ids=0
+20:23:38.106 [NET] RPC feDIUb body=f.req=%5B%5B%5B%22feDIUb%22%2C%22%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5B88%2Cnull%2Cnull%2C0%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:38.112 [NET] RPC coHGbf body=f.req=%5B%5B%5B%22coHGbf%22%2C%22%5B%5B%5B2%5D%5D%2C%5B%5B1%2C4%5D%2C%5B4%5D%2C%5B1%2C4%5D%2Cnull%2Cnull%2C%5B1%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:38.135 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zKAP2e&source-path=%2F&f.sid=-69721767
+20:23:38.157 [NET] RESP zKAP2e iek=0 ids=0
+20:23:38.291 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=coHGbf&source-path=%2F&f.sid=-69721767
+20:23:38.306 [NET] RESP coHGbf iek=0 ids=0
+20:23:38.341 [NET] xhr POST https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:38.387 [NET] fetch https://photos.google.com/_/PhotosUi/browserinfo?f.sid=-6972176748271475710&bl=boq_photosuiserver_20261214.08_p1&hl=ru&soc-app=165&soc-platf
+20:23:38.408 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=-69721767
+20:23:38.414 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_202612
+20:23:38.429 [NET] RESP feDIUb iek=0 ids=0
+20:23:38.438 [NET] RPC feDIUb body=f.req=%5B%5B%5B%22feDIUb%22%2C%22%5Bnull%2Cnull%2Cnull%2Cnull%2Cnull%2C%5B%5B89%2Cnull%2C0%5D%5D%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:38.601 [NET] → 200 https://photos.google.com/_/PhotosUi/browserinfo?f.sid=-6972176748271475710&bl=boq_photosuiserver_20
+20:23:38.694 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=feDIUb&source-path=%2F&f.sid=-69721767
+20:23:38.732 [NET] RESP feDIUb iek=0 ids=0
+20:23:40.485 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zy0IHe&source-path=%2Ftrash&f.sid=-6972176748271475710&bl=boq_photosuiserver_2
+20:23:40.532 [NAV] https://photos.google.com/ → https://photos.google.com/trash
+20:23:40.535 [RENDER] trash-страница: карточка скрыта, корзина=80
+20:23:40.540 [NET] RPC zy0IHe body=f.req=%5B%5B%5B%22zy0IHe%22%2C%22%5B%5D%22%2Cnull%2C%221%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:41.466 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:41.550 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:41.588 [NET] fetch https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=x5vKt&source-path=%2F&f.sid=-6972176748271475710&bl=boq_photosuiserver_2026121
+20:23:41.595 [NET] RPC x5vKt body=f.req=%5B%5B%5B%22x5vKt%22%2C%22%5B%5D%22%2Cnull%2C%22generic%22%5D%5D%5D&at=AD2MMXF2UW-dQ-hftg1PdGPfdiv6%3A1797539006348&
+20:23:41.809 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=x5vKt&source-path=%2F&f.sid=-697217674
+20:23:41.814 [NET] RESP x5vKt iek=0 ids=0
+20:23:41.832 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=l5andd&source-path=%2F&f.sid=-69721767
+20:23:41.844 [NET] RESP l5andd iek=0 ids=134
+20:23:41.887 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:41.962 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:43.126 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=zy0IHe&source-path=%2Ftrash&f.sid=-697
+20:23:43.134 [TRASH] RPC zy0IHe 200 → фото в корзине
+20:23:43.187 [NET] RESP zy0IHe iek=0 ids=80
+20:23:46.327 [NET] → 200 https://photos.google.com/_/PhotosUi/data/batchexecute?rpcids=frGlJf&source-path=%2F&f.sid=-69721767
+20:23:46.409 [NET] RESP frGlJf iek=0 ids=58
+20:23:47.492 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:47.601 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:51.957 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:23:52.052 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:24:02.439 [NET] fetch https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:24:02.584 [NET] → 200 https://play.google.com/log?format=json&hasfast=true&authuser=0
+20:24:02.738 [NET] xhr POST /_/PhotosUi/idv/

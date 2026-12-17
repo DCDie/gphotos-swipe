@@ -112,7 +112,7 @@
               localStorage.setItem('gs_resp_capture', JSON.stringify(rc));
               if (t.indexOf('AF1Qip') !== -1) {
                 var ft = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
-                ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 25000) });
+                ft.push({ t: Date.now(), rpc: rpcId, text: t.slice(0, 30000) });
                 if (ft.length > 4) ft = ft.slice(-4);
                 localStorage.setItem('gs_full_capture', JSON.stringify(ft));
               }
@@ -152,7 +152,7 @@
   };
   // лог изменений URL
   var lastHref = location.href;
-  setInterval(function () { if (location.href !== lastHref) { pushLog('NAV', lastHref.slice(0, 90) + ' → ' + location.href.slice(0, 90)); lastHref = location.href; } }, CFG.navPoll);
+  setInterval(function () { if (location.href !== lastHref) { pushLog('NAV', lastHref.slice(0, 90) + ' → ' + location.href.slice(0, 90)); lastHref = location.href; try { render(); } catch (e) {} } }, CFG.navPoll);
 
   var store = {};
   try { store = JSON.parse(localStorage.getItem('gphoto_swipe_v1') || '{}') || {}; } catch (e) { store = {}; }
@@ -625,6 +625,18 @@
     if (onTrash) {
       // на странице корзины карточку прячем (фон плотный) — иначе двойная смена: здесь + при возврате в сетку
       var tl = document.querySelectorAll('a[href*="/photo/"]').length;
+      // DOM-счёт ленивый (первый экран) — берём полный список корзины из свежей zy0IHe-ответа
+      try {
+        var ft0 = JSON.parse(localStorage.getItem('gs_full_capture') || '[]');
+        for (var zi = ft0.length - 1; zi >= 0; zi--) {
+          if (/zy0IHe/.test(ft0[zi].rpc || '') && Date.now() - (ft0[zi].t || 0) < 120000) {
+            var seenT = {}; var cnt = 0;
+            (ft0[zi].text.match(/AF1Qip[A-Za-z0-9_-]{20,44}/g) || []).forEach(function (x) { if (!seenT[x]) { seenT[x] = 1; cnt++; } });
+            if (cnt > 0) tl = cnt;
+            break;
+          }
+        }
+      } catch (e) {}
       if (tc) tc.textContent = 'корзина: ' + tl + ' · ещё ' + queue.length;
       card.style.display = 'none'; card.style.transform = '';
       pushLog('RENDER', 'trash-страница: карточка скрыта, корзина=' + tl);
