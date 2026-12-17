@@ -429,7 +429,14 @@
     if (!pid && pend.length) { localStorage.setItem('gs_pending_chain', '[]'); pend = []; }
     if (pid && !store.done[pid] && !window.__gsAutoTrash && !window.__gsChainRunning) {
       if (m && m[1] === pid) {
-        pushLog('AUTOTRASH', 'фото ' + pid.slice(0, 18) + '… не в корзине → цепочка через 6с (проверка бейджа на свежей странице)');
+        var attKey = 'gs_att_' + pid;
+        var attN = parseInt(sessionStorage.getItem(attKey) || '0', 10);
+        if (attN >= 4) {
+          pushLog('CHAIN', '4 цепочки на ' + pid.slice(0, 12) + ' исчерпаны → done без подтверждения');
+          store.done[pid] = 1; save(); shiftPend(pid); nextItem(pid); location.href = '/u/0/'; return;
+        }
+        sessionStorage.setItem(attKey, String(attN + 1));
+        pushLog('AUTOTRASH', 'фото ' + pid.slice(0, 18) + '… не в корзине → цепочка через 6с (попытка ' + (attN + 1) + '/4)');
         window.__gsAutoTrash = true;
         setTimeout(function () {
           try {
@@ -481,6 +488,8 @@
       }
       // фоновое удаление (pending совпадает) — тёмный фон должен быть виден под карточкой
       var bgE2 = $('gs-bg'); if (bgE2 && pv0 === m[1]) bgE2.style.display = 'block';
+      // на фото-странице пилюля-счётчика нет места: она лежала ровно на иконке «В корзину» (327,12,40x40)
+      var tc3 = $('gs-topcnt'); if (tc3) tc3.style.display = 'none';
     }
     if (!queue.length) { card.style.display = 'none'; return; }
     // на сетке держим текущую карточку (память в localStorage) — после возврата из корзины не скачет;
@@ -535,7 +544,7 @@
   // подтверждает по СВЕЖЕМУ сигналу после клика: NAV /trash, рост тоста «N фото перемещено», появление бейджа «30 дней».
   function trashChain(id) {
     function btnMatch(re, root) {
-      var cands = (root || document).querySelectorAll('button, [role=button], a[href]');
+      var cands = (root || document).querySelectorAll('button, [role=button], a[href], li, [role=menuitem]');
       for (var i = 0; i < cands.length; i++) {
         var t = ((cands[i].textContent || '') + ' ' + (cands[i].getAttribute('aria-label') || '')).trim();
         if (re.test(t)) return cands[i];
@@ -575,10 +584,10 @@
     // жёсткий фолбэк: если через 15с на фото-странице нет подтверждения корзины — возвращаемся на сетку, не сидим в просмотре
     setTimeout(function () {
       if (!store.done[id] && /\/photo\//.test(location.pathname)) {
-        pushLog('CHAIN', 'нет подтверждения за 15с на фото-странице → возврат на сетку');
+        pushLog('CHAIN', 'нет подтверждения за 22с на фото-странице → возврат на сетку');
         location.href = '/u/0/';
       }
-    }, 15000);
+    }, 22000);
     if (location.pathname.indexOf(id) < 0) {
       var nk = 'gs_nav_' + id;
       var nc = parseInt(sessionStorage.getItem(nk) || '0', 10);
@@ -627,39 +636,45 @@
           else if (Date.now() - (window.__gsDlgTime || 0) > 3000) { window.__gsDlgTime = Date.now(); clickEl(db, 'Удалить в диалоге (повтор)'); }
         }
       }
-      var menuOv = document.querySelector('[role=menu]');
+      var menuOvs = [...document.querySelectorAll('[role=menu]')].filter(function (m) { return m.offsetHeight > 0; });
+      var menuOv = null, mi = null;
+      for (var mo = 0; mo < menuOvs.length; mo++) {
+        var c = btnMatch(/только текущее фото|в корзину/i, menuOvs[mo]);
+        if (c) { menuOv = menuOvs[mo]; mi = c; break; }
+      }
       if (menuOv && !window.__gsMenuClicked) {
-        var mi = btnMatch(/только текущее фото|в корзину/i, menuOv);
-        if (mi) { window.__gsMenuClicked = true; clickEl(mi, (mi.textContent || '').trim().slice(0, 24) + ' из меню'); }
+        window.__gsMenuClicked = true; clickEl(mi, (mi.textContent || '').trim().slice(0, 24) + ' из меню');
       }
     }, 400);
     // попытка 1: иконка (проверено живьём — перемещает, тост появляется на сетке после редиректа)
     var icon = document.querySelector('[aria-label="В корзину"]');
     if (icon) { clickEl(icon, 'В корзину (иконка)'); }
     else { var tb = btnMatch(/^в корзину$/i, document); if (tb) { clickEl(tb, 'В корзину (текст)'); } }
-    // попытка 2 (+5с): меню «Дополнительные действия» → «Только текущее фото» (путь для фото в стопке)
-    setTimeout(function () {
-      if (done) return;
-      var bt2 = document.body.innerText || '';
-      if (new RegExp('\\d+ фото перемещено').test(bt2)) return;
-      var menus = [...document.querySelectorAll('[aria-label*="Дополнительные действия"]')].filter(function (m) { return m.offsetHeight > 0; });
-      var m2 = menus[menus.length - 1];
-      if (m2) {
-        var rc = m2.getBoundingClientRect();
-        var opts = {bubbles: true, cancelable: true, clientX: rc.x + rc.width / 2, clientY: rc.y + rc.height / 2};
-        try { m2.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch (e) {}
-        try { m2.dispatchEvent(new PointerEvent('pointerup', opts)); } catch (e) {}
-        m2.dispatchEvent(new MouseEvent('click', opts));
-        m2.click();
-        pushLog('CHAIN', 'КЛИК «Доп. действия (меню)» → ждём «Только текущее фото»');
-      }
-    }, 5000);
+    // попытка 2 (+5с): лонг-пресс по фото → контекст-меню → «Только текущее фото»
+    // (клик по «Доп. действия» в текущем UI открывает пустое меню; рабочий триггер — лонг-пресс, проверено на живом юзере 17.12)
+    function longPressPhoto() {
+      try {
+        var cx = Math.round(window.innerWidth / 2), cy = Math.round(window.innerHeight * 0.42);
+        var el = document.elementFromPoint(cx, cy) || document.body;
+        var t = new Touch({ identifier: 71, target: el, clientX: cx, clientY: cy });
+        el.dispatchEvent(new TouchEvent('touchstart', { touches: [t], targetTouches: [t], changedTouches: [t], bubbles: true, cancelable: true }));
+        pushLog('CHAIN', 'ЛОНГ-ПРЕСС по фото → ждём контекст-меню');
+        setTimeout(function () {
+          if (done) return;
+          el.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t], bubbles: true, cancelable: true }));
+          pushLog('CHAIN', 'ЛОНГ-ПРЕСС: touchend');
+        }, 1100);
+      } catch (e) {}
+    }
+    setTimeout(function () { if (!done) longPressPhoto(); }, 5000);
     // попытка 3 (+10с): повтор иконки
     setTimeout(function () {
       if (done) return;
       var i2 = document.querySelector('[aria-label="В корзину"]');
       if (i2) { i2.click(); pushLog('CHAIN', 'КЛИК «В корзину (повтор иконки)»'); }
     }, 10000);
+    // попытка 4 (+12с): второй лонг-пресс (если первое меню не сработало)
+    setTimeout(function () { if (!done) longPressPhoto(); }, 12000);
     // финал (+20с): нет свежих сигналов → на сетку, BOOT-верификация по тосту
     setTimeout(function () {
       if (done) return;
